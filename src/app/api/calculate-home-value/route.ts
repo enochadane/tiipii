@@ -16,8 +16,12 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       }
     );
 
-    const { minPrice, maxPrice, averagePrice, soldListings } =
+    const { minPrice, maxPrice, averagePrice, soldListings, message } =
       await response.json();
+
+    if (message) {
+      return NextResponse.json({ message }, { status: 200 });
+    }
 
     return NextResponse.json(
       { minPrice, maxPrice, averagePrice, soldListings },
