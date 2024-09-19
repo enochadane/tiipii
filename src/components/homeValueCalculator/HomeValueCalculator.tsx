@@ -98,14 +98,17 @@ export default function HomeValueCalculator() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_REPLIERS_API}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "REPLIERS-API-KEY": `${process.env.NEXT_PUBLIC_REPLIERS_API_KEY}`,
-        },
-        body: JSON.stringify(homeDetails),
-      });
+      const response = await fetch(
+        `https://${process.env.NEXT_PUBLIC_REPLIERS_API}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "REPLIERS-API-KEY": `${process.env.NEXT_PUBLIC_REPLIERS_API_KEY}`,
+          },
+          body: JSON.stringify(homeDetails),
+        }
+      );
 
       setLoading(false);
 
