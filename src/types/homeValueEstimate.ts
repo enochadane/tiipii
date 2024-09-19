@@ -1,16 +1,26 @@
 export interface HomeDetails {
-  latitude: number;
-  longitude: number;
-  squareFootage: number;
-  bedroom: number;
-  bathroom: number;
-  radiusInKm: number;
-  garage: number;
-  yearBuilt: number;
-  hasPool: boolean;
-  neighborhood: string;
-  street: string;
-  propertyType: string;
+  address: {
+    city: string;
+    streetName: string;
+    streetNumber: string;
+    streetSuffix: string;
+    unitNumber?: string;
+    zip: string;
+  };
+  details: {
+    sqft: string;
+    yearBuilt: string;
+    propertyType: string;
+    style: string;
+    numBedrooms: number;
+    numBathrooms: number;
+    numGarageSpaces: number;
+    swimmingPool: string;
+    extras: string;
+  };
+  taxes: {
+    annualAmount: number;
+  };
 }
 
 export interface ComparableSale {
