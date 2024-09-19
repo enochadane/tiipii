@@ -8,131 +8,124 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { HomeDetails } from "@/types/homeValueEstimate";
 import Places from "@components/homeValueCalculator/Places";
-import { formatAddress } from "@/utils/formatAddress";
+import {
+  propertyTypes,
+  styles,
+  swimmingPoolOptions,
+} from "@/utils/formOptions";
 
 export default function HomeValueCalculator() {
   const [homeDetails, setHomeDetails] = useState<HomeDetails>({
-    latitude: 43.8461256,
-    longitude: -79.0241983,
-    squareFootage: 1500,
-    bedroom: 3,
-    bathroom: 3,
-    radiusInKm: 10,
-    garage: 1,
-    yearBuilt: 2005,
-    neighborhood: "",
-    hasPool: false,
-    street: "",
-    propertyType: "",
+    address: {
+      city: "",
+      streetName: "",
+      streetNumber: "",
+      streetSuffix: "",
+      unitNumber: "",
+      zip: "",
+    },
+    details: {
+      sqft: "1500",
+      yearBuilt: "2000",
+      propertyType: "",
+      style: "",
+      numBedrooms: 3,
+      numBathrooms: 3,
+      numGarageSpaces: 1,
+      swimmingPool: "",
+      extras: ",",
+    },
+    taxes: {
+      annualAmount: 0,
+    },
   });
 
-  const [estimatedValue, setEstimatedValue] = useState<{
-    minPrice: number | null;
-    maxPrice: number | null;
-    averagePrice: number | null;
-  }>({
-    minPrice: null,
-    maxPrice: null,
-    averagePrice: null,
-  });
-
-  const [listings, setListings] = useState<
-    Array<{
-      sp_dol: number;
-      soldDate: Date;
-      sqft: string;
-      bedrooms: number;
-      additionalBedrooms: number | null;
-      bathrooms: number;
-      neighborhood: string;
-      address: string;
-      county: string;
-      municipality: string;
-      propertyType: string;
-    }>
-  >([]);
-
+  const [listings, setListings] = useState<{ month: string; value: number }[]>(
+    []
+  );
   const [loading, setLoading] = useState(false);
+  const [estimate, setEstimate] = useState<string | null>(null);
+  const [estimateLow, setEstimateLow] = useState<string | null>(null);
+  const [estimateHigh, setEstimateHigh] = useState<string | null>(null);
+  const [confidence, setConfidence] = useState<number | null>();
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    section: keyof HomeDetails,
+    field: string
   ) => {
-    const { name, value, type } = e.target;
+    const { value } = event.target;
 
-    setHomeDetails((prev) => ({
-      ...prev,
-      [name]:
-        type === "checkbox"
-          ? (e.target as HTMLInputElement).checked
-          : value === ""
-          ? ""
-          : type === "number"
-          ? Number(value)
-          : value,
+    setHomeDetails((prevState) => ({
+      ...prevState,
+      [section]: {
+        ...prevState[section],
+        [field]: value,
+      },
     }));
   };
 
-  const handleAddressSelect = (
-    address: string,
-    latLng: { lat: number; lng: number }
-  ) => {
+  const handleAddressSelect = (addressComponents: {
+    city: string;
+    streetNumber: string;
+    streetName: string;
+    streetSuffix: string;
+    zip: string;
+  }) => {
     setHomeDetails((prev) => ({
       ...prev,
-      street: address,
-      latitude: latLng.lat,
-      longitude: latLng.lng,
+      address: addressComponents,
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const { street, neighborhood } = homeDetails;
+    const { streetNumber, streetName, streetSuffix, zip } = homeDetails.address;
 
-    if (!street && !neighborhood) {
-      toast.error("Please enter either an address or a neighborhood.", {
+    if (!streetNumber || !streetName || !streetSuffix || !zip) {
+      toast.error("Please enter a valid address.", {
         position: "bottom-left",
       });
       return;
     }
 
-    setEstimatedValue({ minPrice: null, maxPrice: null, averagePrice: null });
+    setEstimate(null);
+    setEstimateLow(null);
+    setEstimateHigh(null);
+    setConfidence(null);
     setListings([]);
     setLoading(true);
 
     try {
-      const response = await fetch(`/api/calculate-home-value`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_REPLIERS_API}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "REPLIERS-API-KEY": `${process.env.NEXT_PUBLIC_REPLIERS_API_KEY}`,
         },
-        body: JSON.stringify({ homeDetails }),
+        body: JSON.stringify(homeDetails),
       });
 
       setLoading(false);
 
-      if (response.status === 200) {
-        const data = await response.json();
-        if (data.message) {
-          toast.info(data.message, { position: "bottom-left" });
-        } else {
-          setEstimatedValue({
-            minPrice: data.minPrice,
-            maxPrice: data.maxPrice,
-            averagePrice: data.averagePrice,
-          });
+      const data = await response.json();
 
-          setListings(data.soldListings || []);
-        }
-      } else if (response.status === 500) {
-        toast.error("Server error occurred. Please try again later.", {
-          position: "bottom-left",
-        });
-      } else {
-        toast.error("An unexpected error occurred. Please try again.", {
-          position: "bottom-left",
-        });
-      }
+      const { estimate, estimateLow, estimateHigh, confidence, history } = data;
+
+      setEstimate(estimate);
+      setEstimateLow(estimateLow);
+      setEstimateHigh(estimateHigh);
+      setConfidence(confidence);
+
+      const formattedHistory = Object.entries(history.mth).map(
+        ([month, value]) => ({
+          month,
+          value: (value as { value: number }).value,
+        })
+      );
+
+      setListings(formattedHistory);
     } catch (error) {
       setLoading(false);
       toast.error("Something went wrong. Please try again.", {
@@ -141,8 +134,8 @@ export default function HomeValueCalculator() {
     }
   };
 
-  // const currentYear = new Date().getFullYear();
-  // const years = Array.from(new Array(100), (val, index) => currentYear - index);
+  const currentYear = new Date().getFullYear();
+  const years = Array.from(new Array(100), (val, index) => currentYear - index);
 
   return (
     <div className="max-w-5xl mx-auto p-4 pb-8 bg-white rounded shadow-md">
@@ -168,8 +161,8 @@ export default function HomeValueCalculator() {
               type="number"
               id="squareFootage"
               name="squareFootage"
-              value={homeDetails.squareFootage}
-              onChange={handleChange}
+              value={homeDetails.details.sqft}
+              onChange={(e) => handleChange(e, "address", "city")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
@@ -184,8 +177,8 @@ export default function HomeValueCalculator() {
               type="number"
               id="bedroom"
               name="bedroom"
-              value={homeDetails.bedroom}
-              onChange={handleChange}
+              value={homeDetails.details.numBedrooms}
+              onChange={(e) => handleChange(e, "details", "numBedrooms")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
@@ -200,12 +193,12 @@ export default function HomeValueCalculator() {
               type="number"
               id="bathroom"
               name="bathroom"
-              value={homeDetails.bathroom}
-              onChange={handleChange}
+              value={homeDetails.details.numBathrooms}
+              onChange={(e) => handleChange(e, "details", "numBathrooms")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
-          {/* <div className="w-1/3">
+          <div className="w-1/3">
             <label
               htmlFor="garage"
               className="block text-sm font-medium text-gray-700"
@@ -216,11 +209,11 @@ export default function HomeValueCalculator() {
               type="number"
               id="garage"
               name="garage"
-              value={homeDetails.garage}
-              onChange={handleChange}
+              value={homeDetails.details.numGarageSpaces}
+              onChange={(e) => handleChange(e, "details", "numGarageSpaces")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
-          </div> */}
+          </div>
         </div>
 
         <div className="flex space-x-4">
@@ -234,38 +227,64 @@ export default function HomeValueCalculator() {
             <select
               id="propertyType"
               name="propertyType"
-              value={homeDetails.propertyType}
-              onChange={handleChange}
+              value={homeDetails.details.propertyType}
+              onChange={(e) => handleChange(e, "details", "propertyType")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm bg-white outline-none"
             >
-              <option value="">Select Property Type</option>
-              <option value="Detached">Detached House</option>
-              <option value="Condo Townhouse">Townhouse</option>
-              <option value="Condo Apt">Condo</option>
-              <option value="Semi-Detached">Semi-Detached</option>
+              {propertyTypes.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="w-1/3">
+          <div className="w-1/2">
             <label
-              htmlFor="radiusInKm"
+              htmlFor="style"
               className="block text-sm font-medium text-gray-700"
             >
-              Radius in Km
+              Style
             </label>
-            <input
-              type="number"
-              id="radiusInKm"
-              name="radiusInKm"
-              value={homeDetails.radiusInKm}
-              onChange={handleChange}
-              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
-            />
+            <select
+              id="style"
+              name="style"
+              value={homeDetails.details.style}
+              onChange={(e) => handleChange(e, "details", "style")}
+              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm bg-white outline-none"
+            >
+              {styles.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
         <div className="flex space-x-4">
-          {/* <div className="w-1/2">
+          <div className="w-1/3">
+            <label
+              htmlFor="swimmingPool"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Swimming Pool
+            </label>
+            <select
+              id="swimmingPool"
+              name="swimmingPool"
+              value={homeDetails.details.swimmingPool}
+              onChange={(e) => handleChange(e, "details", "swimmingPool")}
+              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm bg-white outline-none"
+            >
+              {swimmingPoolOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="w-1/2">
             <label
               htmlFor="yearBuilt"
               className="block text-sm font-medium text-gray-700"
@@ -275,9 +294,9 @@ export default function HomeValueCalculator() {
             <select
               id="yearBuilt"
               name="yearBuilt"
-              value={homeDetails.yearBuilt}
-              onChange={handleChange}
-              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
+              value={homeDetails.details.yearBuilt}
+              onChange={(e) => handleChange(e, "details", "yearBuilt")}
+              className="mt-1 p-2 block w-full border border-gray-300 bg-white rounded-md shadow-sm"
             >
               {years.map((year) => (
                 <option key={year} value={year}>
@@ -285,39 +304,24 @@ export default function HomeValueCalculator() {
                 </option>
               ))}
             </select>
-          </div> */}
-          <div className="w-1/2">
+          </div>
+
+          <div className="w-1/3">
             <label
-              htmlFor="neighborhood"
+              htmlFor="annualAmount"
               className="block text-sm font-medium text-gray-700"
             >
-              Neighborhood
+              Annual Tax Amount
             </label>
             <input
-              type="text"
-              id="neighborhood"
-              name="neighborhood"
-              value={homeDetails.neighborhood}
-              onChange={handleChange}
+              type="number"
+              id="annualAmount"
+              name="annualAmount"
+              value={homeDetails.taxes.annualAmount}
+              onChange={(e) => handleChange(e, "taxes", "annualAmount")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
-        </div>
-
-        <div>
-          <label htmlFor="hasPool" className="inline-flex items-center">
-            <input
-              type="checkbox"
-              id="hasPool"
-              name="hasPool"
-              checked={homeDetails.hasPool}
-              onChange={handleChange}
-              className="h-4 w-4 text-blue-600 border-gray-300 rounded"
-            />
-            <span className="ml-2 text-sm text-gray-700">
-              Does the home have a pool?
-            </span>
-          </label>
         </div>
 
         <button
@@ -330,97 +334,58 @@ export default function HomeValueCalculator() {
 
       <div className="flex justify-center mt-4">
         {loading && <PropagateLoader color="#3c68d6" />}
-        {estimatedValue.minPrice && (
-          <div className="flex space-x-5">
+        {estimate && estimateLow && estimateHigh && (
+          <div className="space--5">
             <h3 className="text-lg font-medium">Estimated Home Value</h3>
 
-            <p className="text-xl text-green-600 font-bold">
-              Min: $
-              {estimatedValue.minPrice !== null &&
-              estimatedValue.minPrice !== undefined
-                ? estimatedValue.minPrice.toLocaleString()
-                : "N/A"}
-            </p>
+            <div className="flex space-x-5">
+              <p className="text-xl text-green-600 font-bold">
+                Min: ${estimateLow.toLocaleString()}
+              </p>
 
-            <p className="text-xl text-green-600 font-bold">
-              Average: $
-              {estimatedValue.averagePrice !== null &&
-              estimatedValue.averagePrice !== undefined
-                ? estimatedValue.averagePrice.toLocaleString()
-                : "N/A"}
-            </p>
+              <p className="text-xl text-green-600 font-bold">
+                Average: ${estimate.toLocaleString()}
+              </p>
 
-            <p className="text-xl text-green-600 font-bold">
-              Max: $
-              {estimatedValue.maxPrice !== null &&
-              estimatedValue.maxPrice !== undefined
-                ? estimatedValue.maxPrice.toLocaleString()
-                : "N/A"}
-            </p>
+              <p className="text-xl text-green-600 font-bold">
+                Max: ${estimateHigh.toLocaleString()}
+              </p>
+            </div>
           </div>
+        )}
+      </div>
+
+      <div>
+        {confidence && (
+          <p className="text-lg font-medium">
+            Confidence: {confidence.toFixed(2)}%
+          </p>
         )}
       </div>
 
       {listings.length > 0 && (
         <div className="mt-8">
-          <h3 className="text-lg font-medium">Sold Listings</h3>
-          <ul className="list-disc pl-5 mt-4 font-semibold">
-            {listings.map((listing, index) => (
-              <li key={index} className="mb-3">
-                <div className="">
-                  <p className="text-base truncate">
-                    Address:{" "}
-                    {formatAddress(
-                      listing.address,
-                      listing.municipality,
-                      listing.county
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-base">
-                    Price: ${listing.sp_dol.toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <span className="">
-                    Bedrooms:{" "}
-                    {`${listing.bedrooms} ${
-                      listing.additionalBedrooms
-                        ? `+ ${listing.additionalBedrooms} `
-                        : ""
-                    }`}
-                    Bed
-                  </span>
-                </div>
-                <div>
-                  <span className="">Bathrooms: {listing.bathrooms} Bath</span>
-                </div>
-                <div>
-                  <span className="">
-                    Property Type: {listing.propertyType}
-                  </span>
-                </div>
-                <div>
-                  <span className="">
-                    Square Footage:{" "}
-                    {listing.sqft ? `${listing.sqft} sqft` : "None"}
-                  </span>
-                </div>
-                <div>Neighborhood: {listing.neighborhood}</div>
-                <div>
-                  Sold Date:{" "}
-                  {listing.soldDate
-                    ? new Date(listing.soldDate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })
-                    : "N/A"}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <h3 className="text-lg font-medium">Historical Values</h3>
+          <table className="table-auto border-collapse border-gray-200">
+            <thead>
+              <tr>
+                <th className="border border-gray-200 px-4 py-2">Month</th>
+                <th className="border border-gray-200 px-4 py-2">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {listings.map((listing, index) => (
+                <tr key={index} className="border-b border-gray-200">
+                  <td className="border border-gray-200 px-4 py-2">
+                    {listing.month}
+                  </td>
+                  <td className="border border-gray-200 px-4 py-2">
+                    ${listing.value.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
