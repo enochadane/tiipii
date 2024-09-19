@@ -5,14 +5,17 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const homeDetails: HomeDetails = await request.json();
 
   try {
-    const response = await fetch(`${process.env.REPLIERS_API}/estimates`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "REPLIERS-API-KEY": `${process.env.REPLIERS_API_KEY}`,
-      },
-      body: JSON.stringify(homeDetails),
-    });
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_REPLIERS_API}/estimates`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "REPLIERS-API-KEY": `${process.env.NEXT_PUBLIC_REPLIERS_API_KEY}`,
+        },
+        body: JSON.stringify(homeDetails),
+      }
+    );
 
     const data = await response.json();
 
