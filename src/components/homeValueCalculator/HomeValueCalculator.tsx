@@ -98,17 +98,13 @@ export default function HomeValueCalculator() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `https://${process.env.NEXT_PUBLIC_REPLIERS_API}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "REPLIERS-API-KEY": `${process.env.NEXT_PUBLIC_REPLIERS_API_KEY}`,
-          },
-          body: JSON.stringify(homeDetails),
-        }
-      );
+      const response = await fetch(`/api/calculate-home-value`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(homeDetails),
+      });
 
       setLoading(false);
 
@@ -165,7 +161,7 @@ export default function HomeValueCalculator() {
               id="squareFootage"
               name="squareFootage"
               value={homeDetails.details.sqft}
-              onChange={(e) => handleChange(e, "address", "city")}
+              onChange={(e) => handleChange(e, "details", "sqft")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
