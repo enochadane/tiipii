@@ -1,5 +1,7 @@
 export interface HomeDetails {
   address: {
+    lat: number;
+    lng: number;
     city: string;
     streetName: string;
     streetNumber: string;

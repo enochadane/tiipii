@@ -14,9 +14,44 @@ import {
   swimmingPoolOptions,
 } from "@/utils/formOptions";
 
+type Address = {
+  area: string | null;
+  city: string | null;
+  country: string | null;
+  district: string | null;
+  majorIntersection: string | null;
+  neighborhood: string | null;
+  streetDirection: string | null;
+  streetName: string | null;
+  streetNumber: string | null;
+  streetSuffix: string | null;
+  unitNumber: string | null;
+  zip: string | null;
+  state: string | null;
+  communityCode: string | null;
+  streetDirectionPrefix: string | null;
+};
+
+function getShortAddress(address: Address) {
+  const { streetNumber, streetName, streetSuffix, city, state, zip } = address;
+
+  let shortAddress = "";
+
+  if (streetNumber) shortAddress += `${streetNumber} `;
+  if (streetName) shortAddress += `${streetName} `;
+  if (streetSuffix) shortAddress += `${streetSuffix}, `;
+  if (city) shortAddress += `${city}, `;
+  if (state) shortAddress += `${state} `;
+  if (zip) shortAddress += zip;
+
+  return shortAddress.trim().replace(/,\s*$/, "");
+}
+
 export default function HomeValueCalculator() {
   const [homeDetails, setHomeDetails] = useState<HomeDetails>({
     address: {
+      lat: 43.9401906,
+      lng: -78.8384269,
       city: "",
       streetName: "",
       streetNumber: "",
@@ -49,6 +84,11 @@ export default function HomeValueCalculator() {
   const [estimateHigh, setEstimateHigh] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>();
 
+  const [soldListings, setSoldListings] = useState<any[]>([]);
+  const [minSoldPrice, setMinSoldPrice] = useState<number | null>(null);
+  const [maxSoldPrice, setMaxSoldPrice] = useState<number | null>(null);
+  const [avgSoldPrice, setAvgSoldPrice] = useState<number | null>(null);
+
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     section: keyof HomeDetails,
@@ -66,6 +106,8 @@ export default function HomeValueCalculator() {
   };
 
   const handleAddressSelect = (addressComponents: {
+    lat: number;
+    lng: number;
     city: string;
     streetNumber: string;
     streetName: string;
@@ -95,6 +137,11 @@ export default function HomeValueCalculator() {
     setEstimateHigh(null);
     setConfidence(null);
     setListings([]);
+
+    setAvgSoldPrice(null);
+    setMinSoldPrice(null);
+    setMaxSoldPrice(null);
+    setSoldListings([]);
     setLoading(true);
 
     try {
@@ -105,6 +152,29 @@ export default function HomeValueCalculator() {
         },
         body: JSON.stringify(homeDetails),
       });
+
+      const soldResponse = await fetch(
+        `/api/calculate-home-value/from-sold-listings`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(homeDetails),
+        }
+      );
+
+      const soldData = await soldResponse.json();
+      const minSoldPrice = soldData.statistics.listPrice.min;
+      const maxSoldPrice = soldData.statistics.listPrice.max;
+      const averageSoldPrice = Math.round(
+        (minSoldPrice + maxSoldPrice) / 2
+      ).toFixed(2);
+
+      setMinSoldPrice(minSoldPrice);
+      setMaxSoldPrice(maxSoldPrice);
+      setAvgSoldPrice(Number(averageSoldPrice));
+      setSoldListings(soldData.listings);
 
       setLoading(false);
 
@@ -350,15 +420,39 @@ export default function HomeValueCalculator() {
                 Max: ${estimateHigh.toLocaleString()}
               </p>
             </div>
+
+            <div>
+              {confidence && (
+                <p className="text-lg font-medium">
+                  Confidence: {confidence.toFixed(2)}%
+                </p>
+              )}
+            </div>
           </div>
         )}
       </div>
 
-      <div>
-        {confidence && (
-          <p className="text-lg font-medium">
-            Confidence: {confidence.toFixed(2)}%
-          </p>
+      <div className="flex justify-center mt-4">
+        {avgSoldPrice && minSoldPrice && maxSoldPrice && (
+          <div className="space--5">
+            <h3 className="text-lg font-medium">
+              Calculated from Sold Listings
+            </h3>
+
+            <div className="flex space-x-5">
+              <p className="text-xl text-green-600 font-bold">
+                Min: ${minSoldPrice.toLocaleString()}
+              </p>
+
+              <p className="text-xl text-green-600 font-bold">
+                Average: ${avgSoldPrice.toLocaleString()}
+              </p>
+
+              <p className="text-xl text-green-600 font-bold">
+                Max: ${maxSoldPrice.toLocaleString()}
+              </p>
+            </div>
+          </div>
         )}
       </div>
 
@@ -380,6 +474,40 @@ export default function HomeValueCalculator() {
                   </td>
                   <td className="border border-gray-200 px-4 py-2">
                     ${listing.value.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {soldListings.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-2xl py-5 font-bold">Sold Listings Data</h3>
+          <table className="table-auto border-collapse border-gray-200">
+            <thead>
+              <tr>
+                <th className="border border-gray-200 px-4 py-2">Address</th>
+                <th className="border border-gray-200 px-4 py-2">Sold Date</th>
+                <th className="border border-gray-200 px-4 py-2">Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {soldListings.map((listing, index) => (
+                <tr key={index} className="border-b border-gray-200">
+                  <td className="border border-gray-200 px-4 py-2">
+                    {getShortAddress(listing.address)}
+                  </td>
+                  <td className="border border-gray-200 px-4 py-2">
+                    {new Date(listing.soldDate).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </td>
+                  <td className="border border-gray-200 px-4 py-2">
+                    ${listing.soldPrice.toLocaleString()}
                   </td>
                 </tr>
               ))}

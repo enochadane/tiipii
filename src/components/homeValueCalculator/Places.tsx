@@ -10,6 +10,8 @@ import { toast } from "react-toastify";
 
 type PlacesProps = {
   onAddressSelect: (addressComponents: {
+    lat: number;
+    lng: number;
     city: string;
     streetNumber: string;
     streetName: string;
@@ -70,11 +72,14 @@ const Places = ({ onAddressSelect }: PlacesProps) => {
             return;
           }
 
-          // const position = place.geometry?.location;
+          const position = place.geometry?.location;
           const addressComponents = place.address_components;
           // const placeId = place.place_id;
 
-          if (addressComponents) {
+          if (position && addressComponents) {
+            const lat = position.lat();
+            const lng = position.lng();
+
             const streetNumber =
               addressComponents.find((c) => c.types.includes("street_number"))
                 ?.long_name || "";
@@ -99,6 +104,8 @@ const Places = ({ onAddressSelect }: PlacesProps) => {
             //   }
 
             onAddressSelect({
+              lat,
+              lng,
               city,
               streetNumber,
               streetName,
