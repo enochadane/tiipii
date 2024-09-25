@@ -731,7 +731,7 @@ export default function HomeValueCalculator() {
         </div>
       )}
 
-      {(originalEstimator || listingsByStreet.length >= 0) && (
+      {(originalEstimator || listingsByStreet.length > 0) && (
         <div className="mt-8">
           <h3 className="text-xl py-5 font-bold">Listings By Street</h3>
           <table className="table-auto border-collapse border-gray-200">
