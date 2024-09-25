@@ -83,7 +83,7 @@ export const styles = [
 
 export const swimmingPoolOptions = [
   { value: "", label: "Select Swimming Pool" },
-  { value: "none", label: "None" },
+  { value: "", label: "None" },
   { value: "inground", label: "Inground" },
   { value: "abv grnd", label: "Above Ground" },
   { value: "indoor", label: "Indoor" },

@@ -14,7 +14,6 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       aggregates: "lastStatus",
       status: "U",
       city: address.city,
-      neighborhood: address.neighborhood,
       type: "sale",
       min_sqft: sqftRange.min.toString(),
       max_sqft: sqftRange.max.toString(),
@@ -111,7 +110,15 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     if (estimate <= 0)
       throw new Error("Couldn't find valid listings to do the estimate");
 
-    return NextResponse.json({ estimate }, { status: 200 });
+    return NextResponse.json(
+      {
+        estimate,
+        listingsByRadius: radData.listings,
+        listingsByNeighborhood: neighborhoodData.listings,
+        listingsByStreet: streetData.listings,
+      },
+      { status: 200 }
+    );
   } catch (error) {
     console.error("Couldn't find valid listings to do the estimate", error);
     return NextResponse.json(
