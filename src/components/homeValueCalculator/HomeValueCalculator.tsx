@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useState } from "react";
@@ -58,9 +59,10 @@ export default function HomeValueCalculator() {
       streetSuffix: "",
       unitNumber: "",
       zip: "",
+      neighborhood: "",
     },
     details: {
-      sqft: "1500",
+      sqft: "2000",
       yearBuilt: "2000",
       propertyType: "",
       style: "",
@@ -69,6 +71,10 @@ export default function HomeValueCalculator() {
       numGarageSpaces: 1,
       swimmingPool: "",
       extras: ",",
+    },
+    lot: {
+      depth: 100,
+      width: 20,
     },
     taxes: {
       annualAmount: 0,
@@ -89,6 +95,10 @@ export default function HomeValueCalculator() {
   const [minSoldPrice, setMinSoldPrice] = useState<number | null>(null);
   const [maxSoldPrice, setMaxSoldPrice] = useState<number | null>(null);
   const [avgSoldPrice, setAvgSoldPrice] = useState<number | null>(null);
+
+  const [originalEstimator, setOriginalEstimator] = useState<number | null>(
+    null
+  );
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -114,6 +124,7 @@ export default function HomeValueCalculator() {
     streetName: string;
     streetSuffix: string;
     zip: string;
+    neighborhood: string;
   }) => {
     setHomeDetails((prev) => ({
       ...prev,
@@ -143,6 +154,8 @@ export default function HomeValueCalculator() {
     setMinSoldPrice(null);
     setMaxSoldPrice(null);
     setSoldListings([]);
+
+    setOriginalEstimator(null);
     setLoading(true);
 
     try {
@@ -153,6 +166,18 @@ export default function HomeValueCalculator() {
         },
         body: JSON.stringify(homeDetails),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        toast.error(
+          `Error: ${errorData.message || "Failed to calculate home value."}`,
+          {
+            position: "bottom-left",
+          }
+        );
+        setLoading(false);
+        return;
+      }
 
       const soldResponse = await fetch(
         `/api/calculate-home-value/from-sold-listings`,
@@ -165,19 +190,61 @@ export default function HomeValueCalculator() {
         }
       );
 
+      if (!soldResponse.ok) {
+        const errorData = await soldResponse.json();
+        toast.error(
+          `Error: ${errorData.message || "Failed to fetch sold listings."}`,
+          {
+            position: "bottom-left",
+          }
+        );
+        setLoading(false);
+        return;
+      }
+
+      const wocketshipEstimateResponse = await fetch(
+        `/api/calculate-home-value/original-estimator`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(homeDetails),
+        }
+      );
+
+      if (!wocketshipEstimateResponse.ok) {
+        const errorData = await wocketshipEstimateResponse.json();
+        toast.error(
+          `Error: ${errorData.message || "Failed to get original estimator."}`,
+          {
+            position: "bottom-left",
+          }
+        );
+        setLoading(false);
+        return;
+      }
+
+      const wocketshipEstimateData = await wocketshipEstimateResponse.json();
+      setOriginalEstimator(wocketshipEstimateData.estimate);
+
       const soldData = await soldResponse.json();
       const minSoldPrice = soldData.statistics.listPrice.min;
       const maxSoldPrice = soldData.statistics.listPrice.max;
-      const averageSoldPrice = Math.round(
-        (minSoldPrice + maxSoldPrice) / 2
-      ).toFixed(2);
+      const soldPrices = soldData.listings.map(
+        (listing: any) => listing.soldPrice
+      );
+      const totalSoldPrice = soldPrices.reduce(
+        (acc: number, price: number) => acc + price,
+        0
+      );
+      const averageSoldPrice =
+        soldPrices.length > 0 ? totalSoldPrice / soldPrices.length : null;
 
       setMinSoldPrice(minSoldPrice);
       setMaxSoldPrice(maxSoldPrice);
       setAvgSoldPrice(Number(averageSoldPrice));
       setSoldListings(soldData.listings);
-
-      setLoading(false);
 
       const data = await response.json();
 
@@ -196,6 +263,8 @@ export default function HomeValueCalculator() {
       );
 
       setListings(formattedHistory);
+
+      setLoading(false);
     } catch (error) {
       setLoading(false);
       toast.error("Something went wrong. Please try again.", {
@@ -268,7 +337,7 @@ export default function HomeValueCalculator() {
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
-          <div className="w-1/3">
+          {/* <div className="w-1/3">
             <label
               htmlFor="garage"
               className="block text-sm font-medium text-gray-700"
@@ -283,7 +352,7 @@ export default function HomeValueCalculator() {
               onChange={(e) => handleChange(e, "details", "numGarageSpaces")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
-          </div>
+          </div> */}
         </div>
 
         <div className="flex space-x-4">
@@ -329,6 +398,40 @@ export default function HomeValueCalculator() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="w-1/3">
+            <label
+              htmlFor="depth"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Depth
+            </label>
+            <input
+              type="number"
+              id="depth"
+              name="depth"
+              value={homeDetails.lot.depth}
+              onChange={(e) => handleChange(e, "lot", "depth")}
+              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
+            />
+          </div>
+
+          <div className="w-1/3">
+            <label
+              htmlFor="width"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Width
+            </label>
+            <input
+              type="number"
+              id="width"
+              name="width"
+              value={homeDetails.lot.width}
+              onChange={(e) => handleChange(e, "lot", "width")}
+              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
+            />
           </div>
         </div>
 
@@ -402,59 +505,79 @@ export default function HomeValueCalculator() {
         </button>
       </form>
 
-      <div className="flex justify-center mt-4">
-        {loading && <PropagateLoader color="#3c68d6" />}
-        {estimate && estimateLow && estimateHigh && (
-          <div className="space--5">
-            <h3 className="text-lg font-medium">Estimated Home Value</h3>
+      <div className="flex justify-center">
+        <div className="flex flex-col mt-4">
+          <div className="flex mt-4">
+            {loading && <PropagateLoader color="#3c68d6" />}
+            {estimate && estimateLow && estimateHigh && (
+              <div className="space--5">
+                <h3 className="text-lg font-medium">
+                  Repliers Estimated Home Value
+                </h3>
 
-            <div className="flex space-x-5">
-              <p className="text-xl text-green-600 font-bold">
-                Min: ${estimateLow.toLocaleString()}
-              </p>
+                <div className="flex space-x-5">
+                  <p className="text-xl text-green-600 font-bold">
+                    Min: ${estimateLow.toLocaleString()}
+                  </p>
 
-              <p className="text-xl text-green-600 font-bold">
-                Average: ${estimate.toLocaleString()}
-              </p>
+                  <p className="text-xl text-green-600 font-bold">
+                    Average: ${estimate.toLocaleString()}
+                  </p>
 
-              <p className="text-xl text-green-600 font-bold">
-                Max: ${estimateHigh.toLocaleString()}
-              </p>
-            </div>
+                  <p className="text-xl text-green-600 font-bold">
+                    Max: ${estimateHigh.toLocaleString()}
+                  </p>
+                </div>
 
-            <div>
-              {confidence && (
-                <p className="text-lg font-medium">
-                  Confidence: {confidence.toFixed(2)}%
-                </p>
-              )}
-            </div>
+                <div>
+                  {confidence && (
+                    <p className="text-lg font-medium">
+                      Confidence: {confidence.toFixed(2)}%
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      <div className="flex justify-center mt-4">
-        {avgSoldPrice && minSoldPrice && maxSoldPrice && (
-          <div className="space--5">
-            <h3 className="text-lg font-medium">
-              Calculated from Sold Listings
-            </h3>
+          <div className="flex mt-4">
+            {avgSoldPrice && minSoldPrice && maxSoldPrice && (
+              <div className="space--5">
+                <h3 className="text-lg font-medium">Wocketship Estimate #2</h3>
 
-            <div className="flex space-x-5">
-              <p className="text-xl text-green-600 font-bold">
-                Min: ${minSoldPrice.toLocaleString()}
-              </p>
+                <div className="flex space-x-5">
+                  <p className="text-xl text-green-600 font-bold">
+                    Min: ${minSoldPrice.toLocaleString()}
+                  </p>
 
-              <p className="text-xl text-green-600 font-bold">
-                Average: ${avgSoldPrice.toLocaleString()}
-              </p>
+                  <p className="text-xl text-green-600 font-bold">
+                    Average: ${avgSoldPrice.toLocaleString()}
+                  </p>
 
-              <p className="text-xl text-green-600 font-bold">
-                Max: ${maxSoldPrice.toLocaleString()}
-              </p>
-            </div>
+                  <p className="text-xl text-green-600 font-bold">
+                    Max: ${maxSoldPrice.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
-        )}
+
+          <div className="flex mt-4">
+            {originalEstimator && (
+              <div className="space--5">
+                <h3 className="text-lg font-medium">
+                  Wocketship Original Estimate
+                </h3>
+
+                <div className="flex space-x-5">
+                  <p className="text-xl text-green-600 font-bold">
+                    Estimate: ${originalEstimator.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {listings.length > 0 && (
@@ -485,7 +608,9 @@ export default function HomeValueCalculator() {
 
       {soldListings.length > 0 && (
         <div className="mt-8">
-          <h3 className="text-2xl py-5 font-bold">Sold Listings Data</h3>
+          <h3 className="text-2xl py-5 font-bold">
+            Estimate #2 Sold Listings Data
+          </h3>
           <table className="table-auto border-collapse border-gray-200">
             <thead>
               <tr>

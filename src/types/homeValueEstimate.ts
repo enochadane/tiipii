@@ -8,6 +8,7 @@ export interface HomeDetails {
     streetSuffix: string;
     unitNumber?: string;
     zip: string;
+    neighborhood: string;
   };
   details: {
     sqft: string;
@@ -19,6 +20,10 @@ export interface HomeDetails {
     numGarageSpaces: number;
     swimmingPool: string;
     extras: string;
+  };
+  lot: {
+    depth: number;
+    width: number;
   };
   taxes: {
     annualAmount: number;
