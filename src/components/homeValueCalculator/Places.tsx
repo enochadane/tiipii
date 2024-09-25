@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 /* global google */
@@ -17,6 +18,7 @@ type PlacesProps = {
     streetName: string;
     streetSuffix: string;
     zip: string;
+    neighborhood: string;
   }) => void;
 };
 
@@ -74,9 +76,9 @@ const Places = ({ onAddressSelect }: PlacesProps) => {
 
           const position = place.geometry?.location;
           const addressComponents = place.address_components;
-          // const placeId = place.place_id;
+          const placeId = place.place_id;
 
-          if (position && addressComponents) {
+          if (position && addressComponents && placeId) {
             const lat = position.lat();
             const lng = position.lng();
 
@@ -94,58 +96,59 @@ const Places = ({ onAddressSelect }: PlacesProps) => {
               addressComponents.find((comp) => comp.types.includes("locality"))
                 ?.long_name || "";
 
-            // try {
-            //   const neighborhood = await getNeighborhoodFromPlaceId(placeId);
+            try {
+              const neighborhood = await getNeighborhoodFromPlaceId(placeId);
 
-            //   if (neighborhood === 'Neighborhood not found') {
-            //     toast.warn('Neighborhood not found for the given address.', {
-            //       position: 'bottom-left',
-            //     });
-            //   }
+              if (neighborhood === "Neighborhood not found") {
+                toast.warn("Neighborhood not found for the given address.", {
+                  position: "bottom-left",
+                });
+              }
 
-            onAddressSelect({
-              lat,
-              lng,
-              city,
-              streetNumber,
-              streetName,
-              streetSuffix,
-              zip: postalCode,
-            });
-            // } catch (error) {
-            //   toast.error('Error fetching neighborhood details.', {
-            //     position: 'bottom-left',
-            //   });
-            // }
+              onAddressSelect({
+                lat,
+                lng,
+                city,
+                streetNumber,
+                streetName,
+                streetSuffix,
+                zip: postalCode,
+                neighborhood,
+              });
+            } catch (error) {
+              toast.error("Error fetching neighborhood details.", {
+                position: "bottom-left",
+              });
+            }
           }
         }
       );
 
-      // return () => {
-      //   if (listenerRef.current) {
-      //     google.maps.event.removeListener(listenerRef.current);
-      //   }
-      // };
+      return () => {
+        if (listenerRef.current) {
+          google.maps.event.removeListener(listenerRef.current);
+        }
+      };
     }
   }, [autoComplete, onAddressSelect]);
 
-  // const getNeighborhoodFromPlaceId = async (placeId: string) => {
-  //   const response = await fetch(`/api/getPlaceDetails?placeId=${placeId}`);
-  //   const data = await response.json();
+  const getNeighborhoodFromPlaceId = async (placeId: string) => {
+    const response = await fetch(`/api/getPlaceDetails?placeId=${placeId}`);
+    const data = await response.json();
 
-  //   if (data.status === 'OK') {
-  //     const addressComponents = data.result.address_components;
+    if (data.status === "OK") {
+      const addressComponents = data.result.address_components;
 
-  //     const neighborhoodComponent = addressComponents.find((component: any) =>
-  //       component.types.includes('neighborhood')
-  //     );
-  //     return neighborhoodComponent
-  //       ? neighborhoodComponent.long_name
-  //       : 'Neighborhood not found';
-  //   } else {
-  //     throw new Error('Error fetching place details');
-  //   }
-  // };
+      const neighborhoodComponent = addressComponents.find((component: any) =>
+        component.types.includes("neighborhood")
+      );
+      return neighborhoodComponent
+        ? neighborhoodComponent.long_name
+        : "Neighborhood not found";
+    } else {
+      throw new Error("Error fetching place details");
+    }
+  };
 
   return (
     <div>
