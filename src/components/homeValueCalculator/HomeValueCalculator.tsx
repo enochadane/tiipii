@@ -161,6 +161,9 @@ export default function HomeValueCalculator() {
     setSoldListings([]);
 
     setOriginalEstimator(null);
+    setListingsByRadius([]);
+    setListingsByNeighborhood([]);
+    setListingsByStreet([]);
     setLoading(true);
 
     try {
@@ -652,11 +655,13 @@ export default function HomeValueCalculator() {
         </div>
       )}
 
-      <div className="mt-5">
-        <h3 className="text-2xl py-5 font-bold">
-          Estimate #3 Wocketship Original Estimate
-        </h3>
-      </div>
+      {originalEstimator && (
+        <div className="mt-5">
+          <h3 className="text-2xl py-5 font-bold">
+            Estimate #3 Wocketship Original Estimate
+          </h3>
+        </div>
+      )}
 
       {listingsByRadius.length > 0 && (
         <div className="mt-8">
@@ -726,7 +731,7 @@ export default function HomeValueCalculator() {
         </div>
       )}
 
-      {listingsByStreet.length >= 0 && (
+      {(originalEstimator || listingsByStreet.length > 0) && (
         <div className="mt-8">
           <h3 className="text-xl py-5 font-bold">Listings By Street</h3>
           <table className="table-auto border-collapse border-gray-200">
