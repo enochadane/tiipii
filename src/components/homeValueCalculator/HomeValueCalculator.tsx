@@ -221,23 +221,25 @@ export default function HomeValueCalculator() {
         }
       );
 
-      if (!wocketshipEstimateResponse.ok) {
-        const errorData = await wocketshipEstimateResponse.json();
-        toast.error(
-          `Error: ${errorData.message || "Failed to get original estimator."}`,
-          {
-            position: "bottom-left",
-          }
-        );
-        setLoading(false);
-        return;
-      }
+      // if (!wocketshipEstimateResponse.ok) {
+      //   const errorData = await wocketshipEstimateResponse.json();
+      //   toast.error(
+      //     `Error: ${errorData.message || "Failed to get original estimator."}`,
+      //     {
+      //       position: "bottom-left",
+      //     }
+      //   );
+      //   setLoading(false);
+      //   return;
+      // }
 
       const wocketshipEstimateData = await wocketshipEstimateResponse.json();
       setOriginalEstimator(wocketshipEstimateData.estimate);
-      setListingsByRadius(wocketshipEstimateData.listingsByRadius);
-      setListingsByNeighborhood(wocketshipEstimateData.listingsByNeighborhood);
-      setListingsByStreet(wocketshipEstimateData.listingsByStreet);
+      setListingsByRadius(wocketshipEstimateData.listingsByRadius || []);
+      setListingsByNeighborhood(
+        wocketshipEstimateData.listingsByNeighborhood || []
+      );
+      setListingsByStreet(wocketshipEstimateData.listingsByStreet || []);
 
       const soldData = await soldResponse.json();
       const minSoldPrice = soldData.statistics.listPrice.min;
@@ -631,6 +633,8 @@ export default function HomeValueCalculator() {
                 <th className="border border-gray-200 px-4 py-2">Sold Date</th>
                 <th className="border border-gray-200 px-4 py-2">Price</th>
                 <th className="border border-gray-200 px-4 py-2">Sqft</th>
+                <th className="border border-gray-200 px-4 py-2">Beds</th>
+                <th className="border border-gray-200 px-4 py-2">Baths</th>
               </tr>
             </thead>
             <tbody>
@@ -652,6 +656,12 @@ export default function HomeValueCalculator() {
                   <td className="border border-gray-200 px-4 py-2">
                     {listing.details.sqft}
                   </td>
+                  <td className="border border-gray-200 px-4 py-2">
+                    {listing.details.numBedrooms}
+                  </td>
+                  <td className="border border-gray-200 px-4 py-2">
+                    {listing.details.numBathrooms}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -659,123 +669,142 @@ export default function HomeValueCalculator() {
         </div>
       )}
 
-      <div className="mt-8 bg-red-300 p-8">
-        {originalEstimator && (
-          <div className="mt-5">
-            <h3 className="text-2xl py-5 font-bold">
-              Estimate #3 Wocketship Original Estimate
-            </h3>
-          </div>
-        )}
+      {originalEstimator && (
+        <div className="mt-8 bg-red-300 p-8">
+          {originalEstimator && (
+            <div className="mt-5">
+              <h3 className="text-2xl py-5 font-bold">
+                Estimate #3 Wocketship Original Estimate
+              </h3>
+            </div>
+          )}
 
-        {listingsByRadius.length > 0 && (
-          <div className="mt-8">
-            <h3 className="text-xl py-5 font-bold">Listings By Radius</h3>
-            <table className="table-auto border-collapse border-gray-200">
-              <thead>
-                <tr>
-                  <th className="border border-gray-200 px-4 py-2">Address</th>
-                  <th className="border border-gray-200 px-4 py-2">
-                    Sold Date
-                  </th>
-                  <th className="border border-gray-200 px-4 py-2">Price</th>
-                </tr>
-              </thead>
-              <tbody>
-                {listingsByRadius.map((listing, index) => (
-                  <tr key={index} className="border-b border-gray-200">
-                    <td className="border border-gray-200 px-4 py-2">
-                      {getShortAddress(listing.address)}
-                    </td>
-                    <td className="border border-gray-200 px-4 py-2">
-                      {new Date(listing.soldDate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </td>
-                    <td className="border border-gray-200 px-4 py-2">
-                      ${listing.soldPrice.toLocaleString()}
-                    </td>
+          {listingsByRadius.length > 0 && (
+            <div className="mt-8">
+              <h3 className="text-xl py-5 font-bold">Listings By Radius</h3>
+              <table className="table-auto border-collapse border-gray-200">
+                <thead>
+                  <tr>
+                    <th className="border border-gray-200 px-4 py-2">
+                      Address
+                    </th>
+                    <th className="border border-gray-200 px-4 py-2">
+                      Sold Date
+                    </th>
+                    <th className="border border-gray-200 px-4 py-2">Price</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {listingsByRadius.map((listing, index) => (
+                    <tr key={index} className="border-b border-gray-200">
+                      <td className="border border-gray-200 px-4 py-2">
+                        {getShortAddress(listing.address)}
+                      </td>
+                      <td className="border border-gray-200 px-4 py-2">
+                        {new Date(listing.soldDate).toLocaleDateString(
+                          "en-US",
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          }
+                        )}
+                      </td>
+                      <td className="border border-gray-200 px-4 py-2">
+                        ${listing.soldPrice.toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-        {(originalEstimator || listingsByNeighborhood.length > 0) && (
-          <div className="mt-8">
-            <h3 className="text-xl py-5 font-bold">Listings By Neighborhood</h3>
-            <table className="table-auto border-collapse border-gray-200">
-              <thead>
-                <tr>
-                  <th className="border border-gray-200 px-4 py-2">Address</th>
-                  <th className="border border-gray-200 px-4 py-2">
-                    Sold Date
-                  </th>
-                  <th className="border border-gray-200 px-4 py-2">Price</th>
-                </tr>
-              </thead>
-              <tbody>
-                {listingsByNeighborhood.map((listing, index) => (
-                  <tr key={index} className="border-b border-gray-200">
-                    <td className="border border-gray-200 px-4 py-2">
-                      {getShortAddress(listing.address)}
-                    </td>
-                    <td className="border border-gray-200 px-4 py-2">
-                      {new Date(listing.soldDate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </td>
-                    <td className="border border-gray-200 px-4 py-2">
-                      ${listing.soldPrice.toLocaleString()}
-                    </td>
+          {(originalEstimator || listingsByNeighborhood.length > 0) && (
+            <div className="mt-8">
+              <h3 className="text-xl py-5 font-bold">
+                Listings By Neighborhood
+              </h3>
+              <table className="table-auto border-collapse border-gray-200">
+                <thead>
+                  <tr>
+                    <th className="border border-gray-200 px-4 py-2">
+                      Address
+                    </th>
+                    <th className="border border-gray-200 px-4 py-2">
+                      Sold Date
+                    </th>
+                    <th className="border border-gray-200 px-4 py-2">Price</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {listingsByNeighborhood.map((listing, index) => (
+                    <tr key={index} className="border-b border-gray-200">
+                      <td className="border border-gray-200 px-4 py-2">
+                        {getShortAddress(listing.address)}
+                      </td>
+                      <td className="border border-gray-200 px-4 py-2">
+                        {new Date(listing.soldDate).toLocaleDateString(
+                          "en-US",
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          }
+                        )}
+                      </td>
+                      <td className="border border-gray-200 px-4 py-2">
+                        ${listing.soldPrice.toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-        {(originalEstimator || listingsByStreet.length > 0) && (
-          <div className="mt-8">
-            <h3 className="text-xl py-5 font-bold">Listings By Street</h3>
-            <table className="table-auto border-collapse border-gray-200">
-              <thead>
-                <tr>
-                  <th className="border border-gray-200 px-4 py-2">Address</th>
-                  <th className="border border-gray-200 px-4 py-2">
-                    Sold Date
-                  </th>
-                  <th className="border border-gray-200 px-4 py-2">Price</th>
-                </tr>
-              </thead>
-              <tbody>
-                {listingsByStreet.map((listing, index) => (
-                  <tr key={index} className="border-b border-gray-200">
-                    <td className="border border-gray-200 px-4 py-2">
-                      {getShortAddress(listing.address)}
-                    </td>
-                    <td className="border border-gray-200 px-4 py-2">
-                      {new Date(listing.soldDate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </td>
-                    <td className="border border-gray-200 px-4 py-2">
-                      ${listing.soldPrice.toLocaleString()}
-                    </td>
+          {(originalEstimator || listingsByStreet.length > 0) && (
+            <div className="mt-8">
+              <h3 className="text-xl py-5 font-bold">Listings By Street</h3>
+              <table className="table-auto border-collapse border-gray-200">
+                <thead>
+                  <tr>
+                    <th className="border border-gray-200 px-4 py-2">
+                      Address
+                    </th>
+                    <th className="border border-gray-200 px-4 py-2">
+                      Sold Date
+                    </th>
+                    <th className="border border-gray-200 px-4 py-2">Price</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                </thead>
+                <tbody>
+                  {listingsByStreet.map((listing, index) => (
+                    <tr key={index} className="border-b border-gray-200">
+                      <td className="border border-gray-200 px-4 py-2">
+                        {getShortAddress(listing.address)}
+                      </td>
+                      <td className="border border-gray-200 px-4 py-2">
+                        {new Date(listing.soldDate).toLocaleDateString(
+                          "en-US",
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          }
+                        )}
+                      </td>
+                      <td className="border border-gray-200 px-4 py-2">
+                        ${listing.soldPrice.toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

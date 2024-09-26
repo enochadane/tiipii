@@ -4,6 +4,11 @@ import { HomeDetails } from "@/types/homeValueEstimate";
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const homeDetails: HomeDetails = await request.json();
 
+  const firstPropertyType = homeDetails.details.propertyType
+    .split(",")[0]
+    .trim();
+  homeDetails.details.propertyType = firstPropertyType;
+
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_REPLIERS_API}/estimates`,

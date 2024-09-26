@@ -9,23 +9,33 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const sqftRange = getSqftRange(Number(details.sqft));
 
   try {
-    const params = {
+    const propertyTypesArray = details.propertyType
+      .split(",")
+      .map((type) => type.trim());
+
+    const params: { [key: string]: string } = {
       lastStatus: "Sld",
       aggregates: "lastStatus",
       status: "U",
       city: address.city,
       type: "sale",
-      minSqft: sqftRange.min.toString(),
       maxSqft: sqftRange.max.toString(),
       minBeds: details.numBedrooms.toString(),
-      maxBeds: details.numBedrooms.toString(),
+      // maxBeds: details.numBedrooms.toString(),
       minBaths: details.numBathrooms.toString(),
-      maxBaths: details.numBathrooms.toString(),
+      // maxBaths: details.numBathrooms.toString(),
+      style: details.style.toString(),
+      maxBedsPlus: "0",
       //   minGarageSpaces: details.numGarageSpaces.toString(),
       //   propertyType: details.propertyType,
       //   style: details.style,
       //   swimmingPool: details.swimmingPool,
     };
+
+    if (Number(details.sqft) >= 1500) {
+      params.minSqft = sqftRange.min.toString();
+    }
+
     const radParams = new URLSearchParams({
       ...params,
       lat: address.lat.toString(),
@@ -39,6 +49,16 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     const streetParams = new URLSearchParams({
       ...params,
       streetName: address.streetName,
+    });
+
+    propertyTypesArray.forEach((type) => {
+      radParams.append("propertyType", type);
+    });
+    propertyTypesArray.forEach((type) => {
+      neighborhoodParams.append("propertyType", type);
+    });
+    propertyTypesArray.forEach((type) => {
+      streetParams.append("propertyType", type);
     });
 
     const radResponse = await fetch(
