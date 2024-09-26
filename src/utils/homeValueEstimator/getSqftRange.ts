@@ -4,15 +4,15 @@ export const getSqftRange = (userInputSqft: number) => {
   const step = 500;
 
   if (userInputSqft < minSqft) {
-    return { min: minSqft, max: minSqft + step - 1 };
+    return { min: minSqft, max: minSqft + step };
   }
 
   if (userInputSqft > maxSqft) {
-    return { min: maxSqft, max: maxSqft + step - 1 };
+    return { min: maxSqft, max: maxSqft + step };
   }
 
   const lowerBound = Math.floor(userInputSqft / step) * step;
-  const upperBound = lowerBound + step - 1;
+  const upperBound = lowerBound + step;
 
   return { min: lowerBound, max: upperBound };
 };
