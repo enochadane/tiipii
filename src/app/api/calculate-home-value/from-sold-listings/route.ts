@@ -20,7 +20,6 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       city: address.city,
       radius: "5",
       type: "sale",
-      maxSqft: sqftRange.max.toString(),
       minBeds: details.numBedrooms.toString(),
       // maxBeds: details.numBedrooms.toString(),
       minBaths: details.numBathrooms.toString(),
@@ -35,6 +34,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
 
     if (Number(details.sqft) >= 1500) {
       paramsObj.minSqft = sqftRange.min.toString();
+      paramsObj.maxSqft = sqftRange.max.toString();
     }
 
     const params = new URLSearchParams(paramsObj);
