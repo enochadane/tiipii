@@ -18,7 +18,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       lat: address.lat.toString(),
       long: address.lng.toString(),
       city: address.city,
-      radius: "5",
+      radius: "2",
       type: "sale",
       minBeds: details.numBedrooms.toString(),
       // maxBeds: details.numBedrooms.toString(),

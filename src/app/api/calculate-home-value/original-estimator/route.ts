@@ -40,7 +40,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       ...params,
       lat: address.lat.toString(),
       long: address.lng.toString(),
-      radius: "5",
+      radius: "2",
     });
     const neighborhoodParams = new URLSearchParams({
       ...params,
