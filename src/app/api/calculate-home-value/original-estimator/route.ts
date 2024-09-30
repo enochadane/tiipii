@@ -1,12 +1,16 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { HomeDetails } from "@/types/homeValueEstimate";
 import { getSqftRange } from "@/utils/homeValueEstimator/getSqftRange";
 import { calculateAdjustments } from "@/utils/homeValueEstimator/calculateAdjustments";
+import { getSixMonthsAgo } from "@/utils/homeValueEstimator/getSixMonthsAgo";
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const homeDetails: HomeDetails = await request.json();
   const { address, details } = homeDetails;
   const sqftRange = getSqftRange(Number(details.sqft));
+
+  const minSoldDate = getSixMonthsAgo();
 
   try {
     const propertyTypesArray = details.propertyType
@@ -25,6 +29,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       // maxBaths: details.numBathrooms.toString(),
       style: details.style.toString(),
       maxBedsPlus: "0",
+      minSoldDate,
       //   minGarageSpaces: details.numGarageSpaces.toString(),
       //   propertyType: details.propertyType,
       //   style: details.style,
@@ -104,6 +109,52 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     const neighborhoodData = await neighborhoodResponse.json();
     const streetData = await streetResponse.json();
 
+    const filteredRadListings = radData.listings.filter((listing: any) => {
+      const listingSqft = listing.details.sqft
+        ? listing.details.sqft.split("-")
+        : [];
+      const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
+
+      console.log(upperSqft, details.sqft, "upper");
+
+      return (
+        !listing.details.sqft ||
+        upperSqft <= 1500
+      );
+    });
+
+    const filteredNeighborhoodListings = neighborhoodData.listings.filter(
+      (listing: any) => {
+        const listingSqft = listing.details.sqft
+          ? listing.details.sqft.split("-")
+          : [];
+        const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
+
+        console.log(upperSqft, details.sqft, "upper");
+
+        return (
+          !listing.details.sqft ||
+          upperSqft <= 1500
+        );
+      }
+    );
+
+    const filteredStreetListings = streetData.listings.filter(
+      (listing: any) => {
+        const listingSqft = listing.details.sqft
+          ? listing.details.sqft.split("-")
+          : [];
+        const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
+
+        console.log(upperSqft, details.sqft, "upper");
+
+        return (
+          !listing.details.sqft ||
+          upperSqft <= 1500
+        );
+      }
+    );
+
     const {
       avgPricePerSqFt,
       ageAdjustment,
@@ -113,9 +164,9 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       streetAdjustment,
     } = calculateAdjustments(
       homeDetails,
-      radData.listings,
-      neighborhoodData.listings,
-      streetData.listings
+      filteredRadListings,
+      filteredNeighborhoodListings,
+      filteredStreetListings
     );
 
     const estimate =
@@ -133,9 +184,9 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     return NextResponse.json(
       {
         estimate,
-        listingsByRadius: radData.listings,
-        listingsByNeighborhood: neighborhoodData.listings,
-        listingsByStreet: streetData.listings,
+        listingsByRadius: filteredRadListings,
+        listingsByNeighborhood: filteredNeighborhoodListings,
+        listingsByStreet: filteredStreetListings,
       },
       { status: 200 }
     );
