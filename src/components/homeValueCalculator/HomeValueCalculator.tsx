@@ -259,6 +259,14 @@ export default function HomeValueCalculator() {
       setAvgSoldPrice(Number(averageSoldPrice));
       setSoldListings(soldData.listings);
 
+      if (averageSoldPrice) {
+        const minSwingPrice = averageSoldPrice * 0.94;
+        const maxSwingPrice = averageSoldPrice * 1.06;
+
+        setMinSoldPrice(minSwingPrice);
+        setMaxSoldPrice(maxSwingPrice);
+      }
+
       const data = await response.json();
 
       const { estimate, estimateLow, estimateHigh, confidence, history } = data;

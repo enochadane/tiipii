@@ -1,10 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { HomeDetails } from "@/types/homeValueEstimate";
 import { getSqftRange } from "@/utils/homeValueEstimator/getSqftRange";
+import { getSixMonthsAgo } from "@/utils/homeValueEstimator/getSixMonthsAgo";
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const { address, details }: HomeDetails = await request.json();
   const sqftRange = getSqftRange(Number(details.sqft));
+
+  const minSoldDate = getSixMonthsAgo();
 
   try {
     const propertyTypesArray = details.propertyType
@@ -26,6 +30,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       // maxBaths: details.numBathrooms.toString(),
       style: details.style.toString(),
       maxBedsPlus: "0",
+      minSoldDate,
       //   minGarageSpaces: details.numGarageSpaces.toString(),
       //   propertyType: details.propertyType,
       //   style: details.style,
@@ -56,7 +61,24 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
 
     const data = await response.json();
 
-    return NextResponse.json(data, { status: 200 });
+    const filteredListings = data.listings.filter((listing: any) => {
+      const listingSqft = listing.details.sqft
+        ? listing.details.sqft.split("-")
+        : [];
+      const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
+
+      console.log(upperSqft, details.sqft, "upper");
+
+      return (
+        !listing.details.sqft ||
+        upperSqft <= 1500
+      );
+    });
+
+    return NextResponse.json(
+      { ...data, listings: filteredListings },
+      { status: 200 }
+    );
   } catch (error) {
     console.error("Error fetching sold listings:", error);
     return NextResponse.json(
