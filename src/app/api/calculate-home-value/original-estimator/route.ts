@@ -115,12 +115,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
         : [];
       const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
 
-      console.log(upperSqft, details.sqft, "upper");
-
-      return (
-        !listing.details.sqft ||
-        upperSqft <= 1500
-      );
+      return !listing.details.sqft || upperSqft <= 1500;
     });
 
     const filteredNeighborhoodListings = neighborhoodData.listings.filter(
@@ -130,12 +125,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
           : [];
         const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
 
-        console.log(upperSqft, details.sqft, "upper");
-
-        return (
-          !listing.details.sqft ||
-          upperSqft <= 1500
-        );
+        return !listing.details.sqft || upperSqft <= 1500;
       }
     );
 
@@ -146,12 +136,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
           : [];
         const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
 
-        console.log(upperSqft, details.sqft, "upper");
-
-        return (
-          !listing.details.sqft ||
-          upperSqft <= 1500
-        );
+        return !listing.details.sqft || upperSqft <= 1500;
       }
     );
 
