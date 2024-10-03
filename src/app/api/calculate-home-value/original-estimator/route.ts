@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { HomeDetails } from "@/types/homeValueEstimate";
 import { getSqftRange } from "@/utils/homeValueEstimator/getSqftRange";

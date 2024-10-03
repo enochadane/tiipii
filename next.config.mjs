@@ -7,6 +7,20 @@ const nextConfig = {
     NEXT_PUBLIC_REPLIERS_API: process.env.REPLIERS_API,
     NEXT_PUBLIC_REPLIERS_API_KEY: process.env.REPLIERS_API_KEY,
   },
+  images: {
+    remotePatterns: [
+      {
+        hostname: "www.gravatar.com",
+      },
+      {
+        hostname: "complego.com",
+      },
+      {
+        hostname: "jolliprop-bucket-dev.s3.us-west-2.amazonaws.com",
+      },
+    ],
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;
