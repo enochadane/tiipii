@@ -6,6 +6,7 @@ const nextConfig = {
       process.env.HOME_VALUE_CALCULATOR_API,
     NEXT_PUBLIC_REPLIERS_API: process.env.REPLIERS_API,
     NEXT_PUBLIC_REPLIERS_API_KEY: process.env.REPLIERS_API_KEY,
+    NEXT_PUBLIC_REPLIERS_IMAGE_URL: process.env.REPLIERS_IMAGE_URL,
   },
   images: {
     remotePatterns: [

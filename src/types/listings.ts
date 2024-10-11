@@ -5,6 +5,9 @@ export interface IListing {
   totalParkingSpaces: string;
   hasLink: string;
   realtor: string;
+  type: string;
+  listPrice: number;
+  listDate: string;
   heatingSystem: string;
   laundryLevel: string;
   legalDescription: string;
@@ -26,7 +29,49 @@ export interface IListing {
   price: number;
   mlsNumber: string;
   additionalText: string;
-  address: string;
+  address: IAddress;
+  map: {
+    latitude: number;
+    longitude: number;
+    point: string;
+  };
+  permissions: {
+    displayAddressOnInternet: string;
+    displayPublic: string;
+    displayInternetEntireListing: string;
+  };
+  images: string[];
+  photoCount: number;
+  details: {
+    airConditioning: string;
+    basement1: string;
+    basement2: string | null;
+    centralVac: string | null;
+    den: string;
+    description: string;
+    elevator: string;
+    exteriorConstruction1: string;
+    exteriorConstruction2: string | null;
+    furnished: string;
+    garage: string;
+    heating: string;
+    numBathrooms: number;
+    numBathroomsPlus: number | null;
+    numBedrooms: number;
+    numBedroomsPlus: number | null;
+    numFireplaces: string;
+    numGarageSpaces: number;
+    numParkingSpaces: number;
+    numRooms: number;
+    numRoomsPlus: number | null;
+    patio: string;
+    propertyType: string;
+    sqft: string;
+    style: string;
+    swimmingPool: string | null;
+    virtualTourUrl: string | null;
+    yearBuilt: string;
+  };
   saleOrRent: string;
   squareFeet: string;
   street: string;
@@ -42,13 +87,84 @@ export interface IListing {
   area: string;
   suite: string;
   county: string;
-  rooms: number;
   style: string;
   yearBuilt: string;
   garage: number;
   additionalRooms: number;
-  photos: string[];
-  createdAt: string;
+  daysOnMarket: number;
+  occupancy: string;
+  updatedOn: string;
+  condo: {
+    buildingInsurance: string;
+    condoCorp: string;
+    condoCorpNum: string;
+    exposure: string;
+    lockerNumber: string | null;
+    locker: string;
+    parkingType: string;
+    pets: string;
+    propertyMgr: string;
+    stories: string;
+    fees: {
+      cableInlc: string | null;
+      heatIncl: string;
+      hydroIncl: string | null;
+      maintenance: string | null;
+      parkingIncl: string | null;
+      taxesIncl: string | null;
+      waterIncl: string | null;
+    };
+    lockerUnitNumber: string | null;
+    ensuiteLaundry: string;
+    sharesPercentage: string | null;
+    lockerLevel: string | null;
+    unitNumber: string;
+    amenities: string[];
+  };
+  taxes: {
+    annualAmount: number | null;
+    assessmentYear: number | null;
+  };
+  timestamps: {
+    idxUpdated: string | null;
+    listingUpdated: string;
+    photosUpdated: string;
+    conditionalExpiryDate: string | null;
+    terminatedDate: string | null;
+    suspendedDate: string | null;
+    listingEntryDate: string;
+    closedDate: string;
+    unavailableDate: string;
+    expiryDate: string;
+    extensionEntryDate: string | null;
+    possessionDate: string;
+    repliersUpdatedOn: string;
+  };
+  rooms: {
+    level: string | null;
+    count: string;
+    pieces: string;
+  }[];
+  agents: string[];
+  boardId: number;
+}
+
+export interface IAddress {
+  area: string;
+  city: string;
+  country: string | null;
+  district: string;
+  majorIntersection: string;
+  neighborhood: string;
+  streetDirection: string | null;
+  streetName: string;
+  streetNumber: string;
+  streetSuffix: string;
+  unitNumber: string;
+  zip: string;
+  state: string;
+  communityCode: string;
+  streetDirectionPrefix: string | null;
 }
 
 export interface IListingsListProps {

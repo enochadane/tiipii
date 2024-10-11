@@ -137,9 +137,8 @@ export const ListingsContextWrapper = (props: any) => {
           body: JSON.stringify(requestBody),
         });
 
-        console.log(response, "res");
-
         const data = await response.json();
+        console.log(data.listings[0].images, "data");
 
         setListings(data.listings);
         setPaginationData({
