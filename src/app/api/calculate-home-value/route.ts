@@ -40,6 +40,13 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       paramsObj.radius = radius.toString();
       const params = new URLSearchParams(paramsObj);
 
+      if (details.swimmingPool) {
+        const swimmingPoolValues = ["inground", "abv grnd", "indoor"];
+        swimmingPoolValues.forEach((value) => {
+          params.append("swimmingPool", value);
+        });
+      }
+
       propertyTypesArray.forEach((type) => {
         params.append("propertyType", type);
       });
