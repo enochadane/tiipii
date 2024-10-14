@@ -67,6 +67,7 @@ export default function HomeValueCalculator() {
       propertyType: "",
       style: "",
       numBedrooms: 3,
+      numBedroomsPlus: 0,
       numBathrooms: 3,
       numGarageSpaces: 1,
       swimmingPool: "",
@@ -81,29 +82,13 @@ export default function HomeValueCalculator() {
     },
   });
 
-  const [listings, setListings] = useState<{ month: string; value: number }[]>(
-    []
-  );
   const [loading, setLoading] = useState(false);
-  const [estimate, setEstimate] = useState<string | null>(null);
-  const [estimateLow, setEstimateLow] = useState<string | null>(null);
-  const [estimateHigh, setEstimateHigh] = useState<string | null>(null);
-  const [confidence, setConfidence] = useState<number | null>();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [soldListings, setSoldListings] = useState<any[]>([]);
   const [minSoldPrice, setMinSoldPrice] = useState<number | null>(null);
   const [maxSoldPrice, setMaxSoldPrice] = useState<number | null>(null);
   const [avgSoldPrice, setAvgSoldPrice] = useState<number | null>(null);
-
-  const [listingsByRadius, setListingsByRadius] = useState<any[]>([]);
-  const [listingsByNeighborhood, setListingsByNeighborhood] = useState<any[]>(
-    []
-  );
-  const [listingsByStreet, setListingsByStreet] = useState<any[]>([]);
-  const [originalEstimator, setOriginalEstimator] = useState<number | null>(
-    null
-  );
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -149,54 +134,21 @@ export default function HomeValueCalculator() {
       return;
     }
 
-    setEstimate(null);
-    setEstimateLow(null);
-    setEstimateHigh(null);
-    setConfidence(null);
-    setListings([]);
-
     setAvgSoldPrice(null);
     setMinSoldPrice(null);
     setMaxSoldPrice(null);
     setSoldListings([]);
 
-    setOriginalEstimator(null);
-    setListingsByRadius([]);
-    setListingsByNeighborhood([]);
-    setListingsByStreet([]);
     setLoading(true);
 
     try {
-      const response = await fetch(`/api/calculate-home-value`, {
+      const soldResponse = await fetch(`/api/calculate-home-value`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(homeDetails),
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        toast.error(
-          `Error: ${errorData.message || "Failed to calculate home value."}`,
-          {
-            position: "bottom-left",
-          }
-        );
-        setLoading(false);
-        return;
-      }
-
-      const soldResponse = await fetch(
-        `/api/calculate-home-value/from-sold-listings`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(homeDetails),
-        }
-      );
 
       if (!soldResponse.ok) {
         const errorData = await soldResponse.json();
@@ -210,80 +162,12 @@ export default function HomeValueCalculator() {
         return;
       }
 
-      const wocketshipEstimateResponse = await fetch(
-        `/api/calculate-home-value/original-estimator`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(homeDetails),
-        }
-      );
-
-      // if (!wocketshipEstimateResponse.ok) {
-      //   const errorData = await wocketshipEstimateResponse.json();
-      //   toast.error(
-      //     `Error: ${errorData.message || "Failed to get original estimator."}`,
-      //     {
-      //       position: "bottom-left",
-      //     }
-      //   );
-      //   setLoading(false);
-      //   return;
-      // }
-
-      const wocketshipEstimateData = await wocketshipEstimateResponse.json();
-      setOriginalEstimator(wocketshipEstimateData.estimate);
-      setListingsByRadius(wocketshipEstimateData.listingsByRadius || []);
-      setListingsByNeighborhood(
-        wocketshipEstimateData.listingsByNeighborhood || []
-      );
-      setListingsByStreet(wocketshipEstimateData.listingsByStreet || []);
-
       const soldData = await soldResponse.json();
-      const minSoldPrice = soldData.statistics.listPrice.min;
-      const maxSoldPrice = soldData.statistics.listPrice.max;
-      const soldPrices = soldData.listings.map(
-        (listing: any) => listing.soldPrice
-      );
-      const totalSoldPrice = soldPrices.reduce(
-        (acc: number, price: number) => acc + price,
-        0
-      );
-      const averageSoldPrice =
-        soldPrices.length > 0 ? totalSoldPrice / soldPrices.length : null;
 
-      setMinSoldPrice(minSoldPrice);
-      setMaxSoldPrice(maxSoldPrice);
-      setAvgSoldPrice(Number(averageSoldPrice));
+      setMinSoldPrice(soldData.minSoldPrice);
+      setMaxSoldPrice(soldData.maxSoldPrice);
+      setAvgSoldPrice(soldData.averageSoldPrice);
       setSoldListings(soldData.listings);
-
-      if (averageSoldPrice) {
-        const minSwingPrice = averageSoldPrice * 0.94;
-        const maxSwingPrice = averageSoldPrice * 1.06;
-
-        setMinSoldPrice(minSwingPrice);
-        setMaxSoldPrice(maxSwingPrice);
-      }
-
-      const data = await response.json();
-
-      const { estimate, estimateLow, estimateHigh, confidence, history } = data;
-
-      setEstimate(estimate);
-      setEstimateLow(estimateLow);
-      setEstimateHigh(estimateHigh);
-      setConfidence(confidence);
-
-      const formattedHistory = Object.entries(history.mth).map(
-        ([month, value]) => ({
-          month,
-          value: (value as { value: number }).value,
-        })
-      );
-
-      setListings(formattedHistory);
 
       setLoading(false);
     } catch (error) {
@@ -528,7 +412,7 @@ export default function HomeValueCalculator() {
 
       <div className="flex justify-center">
         <div className="flex flex-col mt-4">
-          <div className="flex mt-4">
+          {/* <div className="flex mt-4">
             {loading && <PropagateLoader color="#3c68d6" />}
             {estimate && estimateLow && estimateHigh && (
               <div className="space--5">
@@ -559,9 +443,10 @@ export default function HomeValueCalculator() {
                 </div>
               </div>
             )}
-          </div>
+          </div> */}
 
           <div className="flex mt-4">
+            {loading && <PropagateLoader color="#3c68d6" />}
             {avgSoldPrice && minSoldPrice && maxSoldPrice && (
               <div className="space--5">
                 <h3 className="text-lg font-medium">Wocketship Estimate #2</h3>
@@ -583,7 +468,7 @@ export default function HomeValueCalculator() {
             )}
           </div>
 
-          <div className="flex mt-4">
+          {/* <div className="flex mt-4">
             {originalEstimator && (
               <div className="space--5">
                 <h3 className="text-lg font-medium">
@@ -597,11 +482,11 @@ export default function HomeValueCalculator() {
                 </div>
               </div>
             )}
-          </div>
+          </div> */}
         </div>
       </div>
 
-      {listings.length > 0 && (
+      {/* {listings.length > 0 && (
         <div className="mt-8 bg-blue-400 p-8">
           <h3 className="text-2xl font-bold">
             Repliers Estimate: Historical Values
@@ -627,7 +512,7 @@ export default function HomeValueCalculator() {
             </tbody>
           </table>
         </div>
-      )}
+      )} */}
 
       {soldListings.length > 0 && (
         <div className="mt-8 bg-green-400 p-8">
@@ -677,7 +562,7 @@ export default function HomeValueCalculator() {
         </div>
       )}
 
-      {originalEstimator && (
+      {/* {originalEstimator && (
         <div className="mt-8 bg-red-300 p-8">
           {originalEstimator && (
             <div className="mt-5">
@@ -812,7 +697,7 @@ export default function HomeValueCalculator() {
             </div>
           )}
         </div>
-      )}
+      )} */}
     </div>
   );
 }
