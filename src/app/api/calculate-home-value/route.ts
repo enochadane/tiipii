@@ -28,6 +28,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       minBaths: details.numBathrooms.toString(),
       style: details.style.toString(),
       maxBedsPlus: "0",
+      // minBedsPlus: details.numBedroomsPlus.toString(),
       minSoldDate,
     };
 
