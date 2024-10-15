@@ -19,7 +19,7 @@ export interface HomeDetails {
     numBedroomsPlus: number;
     numBathrooms: number;
     numGarageSpaces: number;
-    swimmingPool: string;
+    swimmingPool: boolean;
     extras: string;
   };
   lot: {
