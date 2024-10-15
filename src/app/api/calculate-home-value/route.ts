@@ -4,8 +4,49 @@ import { HomeDetails } from "@/types/homeValueEstimate";
 import { getSqftRange } from "@/utils/homeValueEstimator/getSqftRange";
 import { getSixMonthsAgo } from "@/utils/homeValueEstimator/getSixMonthsAgo";
 
+const validateHomeDetails = (address: any, details: any) => {
+  const requiredFields = [
+    { name: "address.lat", value: address.lat },
+    { name: "address.lng", value: address.lng },
+    { name: "address.city", value: address.city },
+    { name: "details.sqft", value: details.sqft },
+    { name: "details.propertyType", value: details.propertyType },
+    { name: "details.style", value: details.style },
+    { name: "details.numBedrooms", value: details.numBedrooms },
+    { name: "details.numBedroomsPlus", value: details.numBedroomsPlus },
+    { name: "details.numBathrooms", value: details.numBathrooms },
+    { name: "details.swimmingPool", value: details.swimmingPool },
+  ];
+
+  const missingFields = requiredFields
+    .filter(
+      (field) =>
+        field.value === undefined || field.value === null || field.value === ""
+    )
+    .map((field) => field.name);
+
+  if (missingFields.length > 0) {
+    return { isValid: false, missingFields };
+  }
+
+  return { isValid: true };
+};
+
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const { address, details }: HomeDetails = await request.json();
+
+  const { isValid, missingFields } = validateHomeDetails(address, details);
+  if (!isValid) {
+    return NextResponse.json(
+      {
+        error: `Validation failed. Missing required fields: ${(
+          missingFields as string[]
+        ).join(", ")}`,
+      },
+      { status: 400 }
+    );
+  }
+
   const sqftRange = getSqftRange(Number(details.sqft));
 
   const minSoldDate = getSixMonthsAgo();
