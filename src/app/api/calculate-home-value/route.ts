@@ -16,32 +16,37 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       .split(",")
       .map((type) => type.trim());
 
-    const paramsObj: { [key: string]: string } = {
-      lastStatus: "Sld",
-      aggregates: "lastStatus",
-      status: "U",
-      type: "sale",
-      lat: address.lat.toString(),
-      long: address.lng.toString(),
-      city: address.city,
-      minBeds: details.numBedrooms.toString(),
-      minBaths: details.numBathrooms.toString(),
-      style: details.style.toString(),
-      maxBedsPlus: "0",
-      // minBedsPlus: details.numBedroomsPlus.toString(),
-      minSoldDate,
-    };
-
-    if (Number(details.sqft) >= 1500) {
-      paramsObj.minSqft = sqftRange.min.toString();
-      paramsObj.maxSqft = sqftRange.max.toString();
-    }
+    let combinedListings: any[] = [];
 
     for (const radius of radiusValues) {
+      // First request: Fetch listings with minBeds and maxBedsPlus: 0
+      const paramsObj: { [key: string]: string } = {
+        lastStatus: "Sld",
+        aggregates: "lastStatus",
+        status: "U",
+        type: "sale",
+        lat: address.lat.toString(),
+        long: address.lng.toString(),
+        city: address.city,
+        minBeds: details.numBedrooms.toString(),
+        minBaths: details.numBathrooms.toString(),
+        style: details.style.toString(),
+        maxBedsPlus: "0",
+        // minBedsPlus: details.numBedroomsPlus.toString(),
+        swimmingPool: "none",
+        minSoldDate,
+      };
+
+      if (Number(details.sqft) >= 1500) {
+        paramsObj.minSqft = sqftRange.min.toString();
+        paramsObj.maxSqft = sqftRange.max.toString();
+      }
+
       paramsObj.radius = radius.toString();
       const params = new URLSearchParams(paramsObj);
 
       if (details.swimmingPool) {
+        params.delete("swimmingPool", "none");
         const swimmingPoolValues = ["inground", "abv grnd", "indoor"];
         swimmingPoolValues.forEach((value) => {
           params.append("swimmingPool", value);
@@ -64,10 +69,54 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       );
 
       const data = await response.json();
-      let filteredListings = data.listings;
+      combinedListings = [...combinedListings, ...data.listings];
+
+      const paramsObjPlus = {
+        ...paramsObj,
+        minBedsPlus: details.numBedroomsPlus.toString(),
+      };
+
+      const paramsPlus = new URLSearchParams(paramsObjPlus);
+      paramsPlus.delete("maxBedsPlus", "0");
+
+      if (details.swimmingPool) {
+        params.delete("swimmingPool", "none");
+        const swimmingPoolValues = ["inground", "abv grnd", "indoor"];
+        swimmingPoolValues.forEach((value) => {
+          params.append("swimmingPool", value);
+        });
+      }
+
+      propertyTypesArray.forEach((type) => {
+        paramsPlus.append("propertyType", type);
+      });
+
+      const responsePlus = await fetch(
+        `${
+          process.env.NEXT_PUBLIC_REPLIERS_API
+        }/listings?${paramsPlus.toString()}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "REPLIERS-API-KEY": `${process.env.NEXT_PUBLIC_REPLIERS_API_KEY}`,
+          },
+        }
+      );
+
+      const dataPlus = await responsePlus.json();
+      combinedListings = [...combinedListings, ...dataPlus.listings];
+
+      let filteredListings = combinedListings.filter((listing: any) => {
+        return (
+          Number(listing.details.numBedrooms) >= Number(details.numBedrooms) &&
+          Number(listing.details.numBedroomsPlus || 0) >=
+            Number(details.numBedroomsPlus || 0)
+        );
+      });
 
       if (Number(details.sqft) < 1500) {
-        filteredListings = data.listings.filter((listing: any) => {
+        filteredListings = filteredListings.filter((listing: any) => {
           const listingSqft = listing.details.sqft
             ? listing.details.sqft.split("-")
             : [];
@@ -101,14 +150,13 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
             maxSoldPrice,
             averageSoldPrice,
             listings: filteredListings,
-            ...data,
           },
           { status: 200 }
         );
       }
     }
     return NextResponse.json(
-      { error: "Only few or no comparables found." },
+      { message: "Only few or no comparables found." },
       { status: 200 }
     );
   } catch (error) {

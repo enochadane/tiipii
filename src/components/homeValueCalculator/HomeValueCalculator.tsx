@@ -9,11 +9,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { HomeDetails } from "@/types/homeValueEstimate";
 import Places from "@components/homeValueCalculator/Places";
-import {
-  propertyTypes,
-  styles,
-  swimmingPoolOptions,
-} from "@/utils/formOptions";
+import { propertyTypes, styles } from "@/utils/formOptions";
 
 type Address = {
   area: string | null;
@@ -70,7 +66,7 @@ export default function HomeValueCalculator() {
       numBedroomsPlus: 0,
       numBathrooms: 3,
       numGarageSpaces: 1,
-      swimmingPool: "",
+      swimmingPool: false,
       extras: ",",
     },
     lot: {
@@ -95,7 +91,10 @@ export default function HomeValueCalculator() {
     section: keyof HomeDetails,
     field: string
   ) => {
-    const { value } = event.target;
+    const value =
+      event.target.type === "checkbox"
+        ? event.target.checked
+        : event.target.value;
 
     setHomeDetails((prevState) => ({
       ...prevState,
@@ -163,6 +162,14 @@ export default function HomeValueCalculator() {
       }
 
       const soldData = await soldResponse.json();
+
+      if (soldData.message === "Only few or no comparables found.") {
+        toast.info("Only a few or no comparable listings found.", {
+          position: "bottom-left",
+        });
+        setLoading(false);
+        return;
+      }
 
       setMinSoldPrice(soldData.minSoldPrice);
       setMaxSoldPrice(soldData.maxSoldPrice);
@@ -305,7 +312,7 @@ export default function HomeValueCalculator() {
             </select>
           </div>
 
-          <div className="w-1/3">
+          {/* <div className="w-1/3">
             <label
               htmlFor="depth"
               className="block text-sm font-medium text-gray-700"
@@ -337,7 +344,7 @@ export default function HomeValueCalculator() {
               onChange={(e) => handleChange(e, "lot", "width")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
-          </div>
+          </div> */}
         </div>
 
         <div className="flex space-x-4">
@@ -348,21 +355,22 @@ export default function HomeValueCalculator() {
             >
               Swimming Pool
             </label>
-            <select
-              id="swimmingPool"
-              name="swimmingPool"
-              value={homeDetails.details.swimmingPool}
-              onChange={(e) => handleChange(e, "details", "swimmingPool")}
-              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm bg-white outline-none"
-            >
-              {swimmingPoolOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <div className="mt-1">
+              <label className="inline-flex items-center">
+                <input
+                  type="checkbox"
+                  id="swimmingPool"
+                  name="swimmingPool"
+                  checked={homeDetails.details.swimmingPool}
+                  onChange={(e) => handleChange(e, "details", "swimmingPool")}
+                  className="form-checkbox h-5 w-5 text-blue-600"
+                />
+                <span className="ml-2">Has Swimming Pool</span>
+              </label>
+            </div>
           </div>
-          <div className="w-1/2">
+
+          <div className="w-1/3">
             <label
               htmlFor="yearBuilt"
               className="block text-sm font-medium text-gray-700"
@@ -386,6 +394,23 @@ export default function HomeValueCalculator() {
 
           <div className="w-1/3">
             <label
+              htmlFor="bedroom"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Bedrooms Plus
+            </label>
+            <input
+              type="number"
+              id="bedroom"
+              name="bedroom"
+              value={homeDetails.details.numBedroomsPlus}
+              onChange={(e) => handleChange(e, "details", "numBedroomsPlus")}
+              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
+            />
+          </div>
+
+          {/* <div className="w-1/3">
+            <label
               htmlFor="annualAmount"
               className="block text-sm font-medium text-gray-700"
             >
@@ -399,7 +424,7 @@ export default function HomeValueCalculator() {
               onChange={(e) => handleChange(e, "taxes", "annualAmount")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
-          </div>
+          </div> */}
         </div>
 
         <button
@@ -514,7 +539,7 @@ export default function HomeValueCalculator() {
         </div>
       )} */}
 
-      {soldListings.length > 0 && (
+      {soldListings?.length > 0 && (
         <div className="mt-8 bg-green-400 p-8">
           <h3 className="text-2xl py-5 font-bold">
             Estimate #2 Sold Listings Data
@@ -528,6 +553,7 @@ export default function HomeValueCalculator() {
                 <th className="border border-gray-200 px-4 py-2">Sqft</th>
                 <th className="border border-gray-200 px-4 py-2">Beds</th>
                 <th className="border border-gray-200 px-4 py-2">Baths</th>
+                <th className="border border-gray-200 px-4 py-2">Beds +</th>
               </tr>
             </thead>
             <tbody>
@@ -554,6 +580,9 @@ export default function HomeValueCalculator() {
                   </td>
                   <td className="border border-gray-200 px-4 py-2">
                     {listing.details.numBathrooms}
+                  </td>
+                  <td className="border border-gray-200 px-4 py-2">
+                    {listing.details.numBedroomsPlus}
                   </td>
                 </tr>
               ))}
