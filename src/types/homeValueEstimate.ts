@@ -16,9 +16,10 @@ export interface HomeDetails {
     propertyType: string;
     style: string;
     numBedrooms: number;
+    numBedroomsPlus: number;
     numBathrooms: number;
     numGarageSpaces: number;
-    swimmingPool: string;
+    swimmingPool: boolean;
     extras: string;
   };
   lot: {
