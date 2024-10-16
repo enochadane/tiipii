@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useState } from "react";
@@ -80,7 +79,6 @@ export default function HomeValueCalculator() {
 
   const [loading, setLoading] = useState(false);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [soldListings, setSoldListings] = useState<any[]>([]);
   const [minSoldPrice, setMinSoldPrice] = useState<number | null>(null);
   const [maxSoldPrice, setMaxSoldPrice] = useState<number | null>(null);

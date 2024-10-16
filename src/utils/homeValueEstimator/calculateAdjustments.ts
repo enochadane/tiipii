@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { HomeDetails } from "@/types/homeValueEstimate";
 import { calculateNeighborhoodAdjustment } from "@/utils/homeValueEstimator/getNeighborhoodAdjustment";
 import { calculateStreetAdjustment } from "@/utils/homeValueEstimator/getStreetAdjustment";

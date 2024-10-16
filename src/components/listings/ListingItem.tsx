@@ -1,0 +1,172 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+
+import { IListingItemProps } from "@/types/listings";
+import { formatPrice } from "@/utils/formatBudget";
+import { formatShortAddress } from "@/utils/formatAddress";
+import { calculateRelativeTime } from "@/utils/calculateRelativeTime";
+
+const ListingItem = ({ listing }: IListingItemProps) => {
+  return (
+    <Link href="">
+      <div className="bg-white rounded-lg shadow-md overflow-hidden mx-auto min-w-[280px] h-[467px] cursor-pointer">
+        <div className="relative">
+          <div className="absolute z-10 font-semibold text-sm top-4 left-4 text-gray-500 bg-white px-2 py-1.5 rounded">
+            {calculateRelativeTime(listing.listDate)}
+          </div>
+          <div className="h-64 relative">
+            {listing?.images && listing.images?.length > 0 ? (
+              <Image
+                src={`${process.env.NEXT_PUBLIC_REPLIERS_IMAGE_URL}/${listing?.images[0]}`}
+                alt="Listing Image"
+                fill
+                sizes="100vw"
+                className="rounded-t-lg"
+                style={{
+                  objectFit: "cover",
+                }}
+              />
+            ) : (
+              <Image
+                src="https://complego.com/jolli/images/listing-01.jpg"
+                alt="Listing Image"
+                fill
+                sizes="100vw"
+                className="rounded-t-lg"
+                style={{
+                  objectFit: "cover",
+                }}
+              />
+            )}
+          </div>
+          {listing.images && listing.images.length > 0 && (
+            <div className="flex justify-center absolute bottom-2 w-full">
+              <div className="bg-black bg-opacity-30 px-3 py-1 rounded-full">
+                <p className="font-semibold text-white opacity-100">
+                  <span>1</span>
+                  <span className="mx-1">of</span>
+                  <span>{listing?.images?.length}</span>
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="pt-4 space-y-4 h-[207px] relative">
+          <div className="space-y-2 px-4">
+            <div className="flex items-center">
+              <p className="text-2xl font-bold">
+                {formatPrice(listing.listPrice)}
+              </p>
+              {listing.type !== "Sale" && (
+                <span className="text-base font-medium ml-1">/mo</span>
+              )}
+            </div>
+
+            <div className="flex items-center justify-start space-x-2.5">
+              <div className="flex space-x-2">
+                <Image
+                  src="/images/listing/bed.png"
+                  alt="bed icon"
+                  width={20}
+                  height={20}
+                />
+                <span className="font-medium text-[16px]">
+                  {`${listing.details.numBedrooms} ${
+                    listing.details.numBedroomsPlus
+                      ? `+ ${listing.details.numBedroomsPlus} `
+                      : ""
+                  }`}
+                  Bed
+                </span>
+              </div>
+              <div className="border rounded-full w-1.5 h-1.5 bg-gray-300"></div>
+              <div className="flex space-x-2">
+                <Image
+                  src="/images/listing/shower.png"
+                  alt="shower icon"
+                  width={20}
+                  height={20}
+                />
+                <span className="font-medium text-[16px]">
+                  {listing.details.numBathrooms} Bath
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-4">
+            <p className="text-base truncate">
+              {formatShortAddress(listing.address)}
+            </p>
+          </div>
+
+          <div className="px-4">
+            <p className="text-xs text-gray-500 truncate">
+              <span>
+                MLS<sup>®</sup>
+              </span>
+              {` #: ${listing.mlsNumber}`}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between w-full px-4 absolute bottom-4">
+            <div>
+              {listing.type === "Sale" ? (
+                <div className="flex space-x-2 items-center bg-soft-sky-blue py-1 px-2 rounded-md">
+                  <div className="flex space-x-1">
+                    <div>
+                      <Image
+                        src="/images/listing/$.png"
+                        alt="USD icon"
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="text-secondary text-sm font-semibold">
+                      For Sale
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex space-x-2 items-center bg-pastel-lime py-1 px-2 rounded-md">
+                  <div className="flex space-x-1">
+                    <div>
+                      <Image
+                        src="/images/listing/rent.png"
+                        alt="rent icon"
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="text-verdant-green text-sm font-semibold">
+                      For Rent
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+            {listing.area && ( // Adjusted "squareFeet" to "area"
+              <div className="flex items-center space-x-2">
+                <Image
+                  src="/images/listing/resize-square.png"
+                  alt="shower icon"
+                  width={20}
+                  height={20}
+                />
+                <span className="text-gray-500 text-[16px]">
+                  {listing.area}ft<sup>2</sup> {/* Adjusted "squareFeet" */}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+};
+
+export default ListingItem;

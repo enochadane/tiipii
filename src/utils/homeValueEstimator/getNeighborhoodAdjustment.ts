@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 export const calculateNeighborhoodAdjustment = (
   soldHousesInRadius: any,
   soldHousesInNeighborhood: any

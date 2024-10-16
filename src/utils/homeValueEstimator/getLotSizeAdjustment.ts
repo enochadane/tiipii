@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 export const calculateAverageLotSize = (homes: any) => {
   const lotSizes = homes
     .filter((home: any) => home.lot.depth && home.lot.width)
