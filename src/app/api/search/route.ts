@@ -1,41 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HomeDetails } from "@/types/homeValueEstimate";
-import { getSqftRange } from "@/utils/homeValueEstimator/getSqftRange";
-import { getSixMonthsAgo } from "@/utils/homeValueEstimator/getSixMonthsAgo";
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
-  const { address, details }: HomeDetails = await request.json();
-
   try {
-    // const propertyTypesArray = details.propertyType
-    //   .split(",")
-    //   .map((type) => type.trim());
+    const filters = await request.json();
 
     const paramsObj: { [key: string]: string } = {
-      //   lastStatus: "Sld",
-      //   aggregates: "lastStatus",
-      //   status: "U",
-      //   lat: address.lat.toString(),
-      //   long: address.lng.toString(),
-      //   city: address.city,
-        type: "sale",
-      //   minBeds: details.numBedrooms.toString(),
-      // maxBeds: details.numBedrooms.toString(),
-      //   minBaths: details.numBathrooms.toString(),
-      // maxBaths: details.numBathrooms.toString(),
-      //   style: details.style.toString(),
-      //   maxBedsPlus: "0",
-      //   minGarageSpaces: details.numGarageSpaces.toString(),
-      //   propertyType: details.propertyType,
-      //   style: details.style,
-      //   swimmingPool: details.swimmingPool,
+      pageNum: filters.page ? filters.page.toString() : "1",
+      resultsPerPage: filters.resultsPerPage
+        ? filters.resultsPerPage.toString()
+        : "96",
+      ...(filters.minBedrooms !== undefined && {
+        minBedrooms: filters.minBedrooms.toString(),
+      }),
+      ...(filters.maxBedrooms !== undefined && {
+        maxBedrooms: filters.maxBedrooms.toString(),
+      }),
+      ...(filters.minBedroomsPlus !== undefined && {
+        minBedroomsPlus: filters.minBedroomsPlus.toString(),
+      }),
+      ...(filters.maxBedroomsPlus !== undefined && {
+        maxBedroomsPlus: filters.maxBedroomsPlus.toString(),
+      }),
     };
 
     const params = new URLSearchParams(paramsObj);
 
-    // propertyTypesArray.forEach((type) => {
-    //   params.append("propertyType", type);
-    // });
+    if (filters.city) {
+      params.append("city", filters.city);
+    }
+
+    if (filters.type && Array.isArray(filters.type)) {
+      filters.type.forEach((typeValue: string) => {
+        params.append("type", typeValue);
+      });
+    }
+
+    if (filters.status && Array.isArray(filters.status)) {
+      filters.status.forEach((statusValue: string) => {
+        params.append("status", statusValue);
+      });
+    }
+
+    if (filters.lastStatus && Array.isArray(filters.lastStatus)) {
+      filters.lastStatus.forEach((lastStatusValue: string) => {
+        params.append("lastStatus", lastStatusValue);
+      });
+    }
+
+    console.log(params.toString(), "params");
 
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_REPLIERS_API}/listings?${params.toString()}`,
@@ -49,12 +61,11 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     );
 
     const data = await response.json();
-
     return NextResponse.json(data, { status: 200 });
   } catch (error) {
-    console.error("Error fetching sold listings:", error);
+    console.error("Error fetching listings:", error);
     return NextResponse.json(
-      { error: "Error fetching sold listings." },
+      { error: "Error fetching listings." },
       { status: 500 }
     );
   }

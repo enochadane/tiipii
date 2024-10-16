@@ -17,12 +17,19 @@ import {
 export const ListingsContext = createContext<IListingsContextProps>({
   listings: [] as IListing[],
   loading: true,
-  searchQuery: {},
   filters: {
-    page: 0,
+    page: 1,
+    resultsPerPage: 96,
+    minBedrooms: 0,
+    maxBedrooms: 100,
+    minBedroomsPlus: 0,
+    maxBedroomsPlus: 100,
+    city: "",
+    status: "",
+    lastStatus: "",
+    type: "",
   },
   setFilters: () => {},
-  setSearchQuery: () => {},
   setLoading: () => {},
   setListings: () => {},
   paginationData: {
@@ -36,66 +43,29 @@ export const ListingsContext = createContext<IListingsContextProps>({
 export const ListingsContextWrapper = (props: any) => {
   const [listings, setListings] = useState<IListing[]>([]);
   const [filters, setFilters] = useState({
-    page: 0,
+    page: 1,
+    resultsPerPage: 96,
+    minBedrooms: 0,
+    maxBedrooms: 100,
+    minBedroomsPlus: 0,
+    maxBedroomsPlus: 100,
+    city: "",
+    status: "",
+    lastStatus: "",
+    type: "",
   });
+
   const [loading, setLoading] = useState<boolean>(true);
   const [paginationData, setPaginationData] = useState<IPaginationData>({
-    currentPage: 1,
-    itemsPerPage: 24,
+    currentPage: 0,
+    itemsPerPage: 0,
     totalItems: 0,
   });
-  const [city, setCity] = useState("");
-  const [county, setCounty] = useState("");
-  const [area, setArea] = useState("");
-  const [municipality, setMunicipality] = useState("");
-  const [address, setAddress] = useState("");
-
-  const setSearchQuery = (queryObj: any) => {
-    if (queryObj.city) {
-      setCity(queryObj.city);
-      setCounty("");
-      setArea("");
-      setMunicipality("");
-      setAddress("");
-    } else if (queryObj.county) {
-      setCity("");
-      setCounty(queryObj.county);
-      setArea("");
-      setMunicipality("");
-      setAddress("");
-    } else if (queryObj.area) {
-      setCity("");
-      setCounty("");
-      setArea(queryObj.area);
-      setMunicipality("");
-      setAddress("");
-    } else if (queryObj.municipality) {
-      setCity("");
-      setCounty("");
-      setArea("");
-      setMunicipality(queryObj.municipality);
-      setAddress("");
-    } else if (queryObj.address) {
-      setCity("");
-      setCounty("");
-      setArea("");
-      setMunicipality("");
-      setAddress(queryObj.address);
-    }
-  };
 
   const sharedState: IListingsContextProps = useMemo(
     () => ({
       listings,
       setListings,
-      searchQuery: {
-        city,
-        county,
-        area,
-        municipality,
-        address,
-      },
-      setSearchQuery,
       filters,
       setFilters,
       loading,
@@ -103,28 +73,13 @@ export const ListingsContextWrapper = (props: any) => {
       paginationData,
       setPaginationData,
     }),
-    [
-      address,
-      city,
-      county,
-      area,
-      filters,
-      listings,
-      loading,
-      municipality,
-      paginationData,
-    ]
+    [filters, listings, loading, paginationData]
   );
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const requestBody = {
-          city: { eq: city },
-          county: { eq: county },
-          area: { eq: area },
-          municipality: { eq: municipality },
-          addr: { eq: address },
           limit: paginationData.itemsPerPage,
           ...filters,
         };
@@ -138,13 +93,12 @@ export const ListingsContextWrapper = (props: any) => {
         });
 
         const data = await response.json();
-        console.log(data.listings[0].images, "data");
-
         setListings(data.listings);
+
         setPaginationData({
-          currentPage: 1,
-          itemsPerPage: 24,
-          totalItems: data.numResults,
+          currentPage: data.page,
+          itemsPerPage: data.pageSize,
+          totalItems: data.count,
         });
         setLoading(false);
       } catch (error) {
@@ -153,15 +107,7 @@ export const ListingsContextWrapper = (props: any) => {
     };
 
     fetchData();
-  }, [
-    address,
-    city,
-    county,
-    area,
-    filters,
-    municipality,
-    paginationData.itemsPerPage,
-  ]);
+  }, [filters, paginationData.itemsPerPage]);
 
   return (
     <ListingsContext.Provider value={sharedState}>

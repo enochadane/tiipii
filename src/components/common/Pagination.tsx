@@ -1,7 +1,7 @@
-import React from 'react';
+import React from "react";
 
-import { useListingsContext } from '@/context/ListingsContext';
-import { usePagination } from '@/hooks/usePagination';
+import { useListingsContext } from "@/context/ListingsContext";
+import { usePagination } from "@/hooks/usePagination";
 
 const Pagination = () => {
   const { paginationData, setPaginationData, setFilters, filters } =
@@ -19,7 +19,7 @@ const Pagination = () => {
   };
 
   const { startIndex, endIndex } = calculateDisplayMessage(
-    filters.page + 1,
+    paginationData.currentPage,
     paginationData.totalItems,
     paginationData.itemsPerPage
   );
@@ -29,11 +29,11 @@ const Pagination = () => {
       ...paginationData,
       currentPage: pageNumber,
     });
-    setFilters({ ...filters, page: pageNumber - 1 });
+    setFilters({ ...filters, page: pageNumber });
   };
 
   const paginationRange = usePagination({
-    currentPage: filters.page + 1,
+    currentPage: filters.page,
     itemsPerPage: paginationData.itemsPerPage,
     siblingCount: 1,
     totalItems: paginationData.totalItems,
@@ -49,13 +49,13 @@ const Pagination = () => {
       <div className="space-x-2 text-base font-semibold text-gray-500">
         {paginationRange?.map((pageNumber) => (
           <button
-            key={pageNumber !== '...' ? pageNumber : Math.random() * 10}
+            key={pageNumber !== "..." ? pageNumber : Math.random() * 10}
             onClick={() => handlePageChange(pageNumber)}
-            disabled={filters.page + 1 === pageNumber || pageNumber === '...'}
+            disabled={filters.page === pageNumber || pageNumber === "..."}
             className={`px-4 py-3 border rounded-lg cursor-pointer ${
-              filters.page + 1 === pageNumber
-                ? 'bg-soft-sky-blue text-secondary'
-                : ''
+              filters.page === pageNumber
+                ? "bg-soft-sky-blue text-secondary"
+                : ""
             }`}
           >
             {pageNumber}

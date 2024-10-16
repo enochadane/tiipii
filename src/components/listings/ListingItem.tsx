@@ -6,57 +6,14 @@ import Link from "next/link";
 
 import { IListingItemProps } from "@/types/listings";
 import { formatPrice } from "@/utils/formatBudget";
-import { formatAddress, formatShortAddress } from "@/utils/formatAddress";
+import { formatShortAddress } from "@/utils/formatAddress";
 import { calculateRelativeTime } from "@/utils/calculateRelativeTime";
 
 const ListingItem = ({ listing }: IListingItemProps) => {
-  const [liked, setLiked] = useState(false);
-  // const [bucketURL, setBucketURL] = useState(null);
-
-  // useEffect(() => {
-  //   async function fetchBucketName() {
-  //     const response = await fetch("/api/get-bucket-name");
-  //     const data = await response.json();
-  //     setBucketURL(data.bucketName);
-  //   }
-
-  //   fetchBucketName();
-  // }, []);
-
   return (
     <Link href="">
       <div className="bg-white rounded-lg shadow-md overflow-hidden mx-auto min-w-[280px] h-[467px] cursor-pointer">
         <div className="relative">
-          <div
-            className={`${
-              liked ? "bg-rose-water" : "bg-black opacity-20"
-            } absolute z-10 top-2.5 right-2.5 w-10 h-10 rounded-full`}
-          ></div>
-          <div
-            className="absolute z-10 top-4 right-4 cursor-pointer w-7"
-            onClick={(e) => {
-              e.preventDefault();
-              setLiked(!liked);
-            }}
-          >
-            {liked ? (
-              <Image
-                src="/images/listing/favorite-red.png"
-                alt="door icon"
-                width={32}
-                height={32}
-                className="w-full h-auto"
-              />
-            ) : (
-              <Image
-                src="/images/listing/favorite.png"
-                alt="door icon"
-                width={32}
-                height={32}
-                className="w-full h-auto"
-              />
-            )}
-          </div>
           <div className="absolute z-10 font-semibold text-sm top-4 left-4 text-gray-500 bg-white px-2 py-1.5 rounded">
             {calculateRelativeTime(listing.listDate)}
           </div>

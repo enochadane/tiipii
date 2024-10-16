@@ -1,7 +1,7 @@
-import React from 'react';
-import ListingItem from '@components/listings/ListingItem';
-import { useListingsContext } from '@/context/ListingsContext';
-import { PropagateLoader } from 'react-spinners';
+import React from "react";
+import ListingItem from "@components/listings/ListingItem";
+import { useListingsContext } from "@/context/ListingsContext";
+import { PropagateLoader } from "react-spinners";
 
 const ListingsList = () => {
   const { listings, loading } = useListingsContext();

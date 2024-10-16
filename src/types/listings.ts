@@ -184,6 +184,15 @@ export interface IPaginationData {
 
 export interface IFilter {
   page: number;
+  resultsPerPage: number;
+  city: string;
+  minBedrooms: number;
+  maxBedrooms: number;
+  minBedroomsPlus: number;
+  maxBedroomsPlus: number;
+  status: string;
+  lastStatus: string;
+  type: string;
 }
 
 export type dropdownItemType = {
@@ -194,14 +203,6 @@ export type dropdownItemType = {
 export interface IListingsContextProps {
   listings: IListing[];
   setListings: Dispatch<SetStateAction<any>>;
-  searchQuery: {
-    city?: string;
-    county?: string;
-    area?: string;
-    municipality?: string;
-    address?: string;
-  };
-  setSearchQuery: Dispatch<SetStateAction<any>>;
   filters: IFilter;
   setFilters: Dispatch<SetStateAction<any>>;
   loading: boolean;
