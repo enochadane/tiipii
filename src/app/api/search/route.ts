@@ -15,6 +15,12 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       ...(filters.maxBedrooms !== undefined && {
         maxBedrooms: filters.maxBedrooms.toString(),
       }),
+      ...(filters.minBathrooms !== undefined && {
+        minBaths: filters.minBathrooms.toString(),
+      }),
+      ...(filters.maxBathrooms !== undefined && {
+        maxBaths: filters.maxBathrooms.toString(),
+      }),
       ...(filters.minBedroomsPlus !== undefined && {
         minBedroomsPlus: filters.minBedroomsPlus.toString(),
       }),
@@ -46,8 +52,6 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
         params.append("lastStatus", lastStatusValue);
       });
     }
-
-    console.log(params.toString(), "params");
 
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_REPLIERS_API}/listings?${params.toString()}`,

@@ -191,6 +191,8 @@ export interface IFilter {
   city: string;
   minBedrooms: number;
   maxBedrooms: number;
+  minBathrooms: number;
+  maxBathrooms: number;
   minBedroomsPlus: number;
   maxBedroomsPlus: number;
   status: string[];

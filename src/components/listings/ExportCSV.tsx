@@ -7,11 +7,14 @@ const ExportCSVButton = () => {
 
   const handleExportCSV = () => {
     try {
-      // Prepare filters for CSV
       const filtersHeader = [
+        { Filter: "Page", Value: filters.page || "1" },
+        { Filter: "Results Per Page", Value: filters.resultsPerPage || "96" },
         { Filter: "City", Value: filters.city || "All" },
         { Filter: "Min Bedrooms", Value: filters.minBedrooms || 0 },
         { Filter: "Max Bedrooms", Value: filters.maxBedrooms || "Unlimited" },
+        { Filter: "Min Bathrooms", Value: filters.minBathrooms || 0 },
+        { Filter: "Max Bathrooms", Value: filters.maxBathrooms || "Unlimited" },
         { Filter: "Min Bedrooms Plus", Value: filters.minBedroomsPlus || 0 },
         {
           Filter: "Max Bedrooms Plus",
@@ -51,14 +54,11 @@ const ExportCSVButton = () => {
         Country: listing.address.country,
       }));
 
-      // Convert filters and listings to CSV
       const filtersCsv = Papa.unparse(filtersHeader);
       const listingsCsv = Papa.unparse(listingData);
 
-      // Combine filters and listings into one CSV string
       const combinedCsv = `${filtersCsv}\n\n${listingsCsv}`;
 
-      // Create a Blob and trigger download
       const blob = new Blob([combinedCsv], { type: "text/csv" });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");

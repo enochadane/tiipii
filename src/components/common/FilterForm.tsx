@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Select, { MultiValue } from "react-select";
 import { useListingsContext } from "@/context/ListingsContext";
-import ExportCSVButton from "../listings/ExportCSV";
+import ExportCSVButton from "@components/listings/ExportCSV";
 
 interface OptionType {
   value: string;
@@ -14,6 +14,8 @@ const FilterForm = () => {
     city: filters.city,
     minBedrooms: filters.minBedrooms,
     maxBedrooms: filters.maxBedrooms,
+    minBathrooms: filters.minBathrooms,
+    maxBathrooms: filters.maxBathrooms,
     minBedroomsPlus: filters.minBedroomsPlus,
     maxBedroomsPlus: filters.maxBedroomsPlus,
     status: filters.status,
@@ -125,6 +127,32 @@ const FilterForm = () => {
               type="number"
               name="maxBedroomsPlus"
               value={formData.maxBedroomsPlus || ""}
+              onChange={handleInputChange}
+              className="p-1 w-full border border-gray-300 rounded-md shadow-sm"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="pb-5 w-1/2">
+        <div className="flex space-x-5">
+          <label className="w-1/2">
+            Min Bathrooms:
+            <input
+              type="number"
+              name="minBathrooms"
+              value={formData.minBathrooms}
+              onChange={handleInputChange}
+              className="p-1 w-full border border-gray-300 rounded-md shadow-sm"
+            />
+          </label>
+
+          <label className="w-1/2">
+            Max Bathrooms:
+            <input
+              type="number"
+              name="maxBathrooms"
+              value={formData.maxBathrooms}
               onChange={handleInputChange}
               className="p-1 w-full border border-gray-300 rounded-md shadow-sm"
             />
