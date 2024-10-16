@@ -1,16 +1,19 @@
 import { Dispatch, SetStateAction } from "react";
 
 export interface IListing {
-  uuid: string;
   totalParkingSpaces: string;
   hasLink: string;
   realtor: string;
   type: string;
   listPrice: number;
   listDate: string;
+  soldPrice: number;
+  soldDate: string;
   heatingSystem: string;
   laundryLevel: string;
   legalDescription: string;
+  status: string;
+  lastStatus: string;
   levels: {
     level1: string;
     level2: string;
@@ -190,9 +193,9 @@ export interface IFilter {
   maxBedrooms: number;
   minBedroomsPlus: number;
   maxBedroomsPlus: number;
-  status: string;
-  lastStatus: string;
-  type: string;
+  status: string[];
+  lastStatus: string[];
+  type: string[];
 }
 
 export type dropdownItemType = {

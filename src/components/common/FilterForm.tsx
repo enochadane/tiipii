@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Select, { MultiValue } from "react-select";
 import { useListingsContext } from "@/context/ListingsContext";
+import ExportCSVButton from "../listings/ExportCSV";
 
 interface OptionType {
   value: string;
@@ -174,13 +175,15 @@ const FilterForm = () => {
         </label>
       </div>
 
-      <div className="py-5">
+      <div className="flex justify-between py-5">
         <button
           type="submit"
           className="flex justify-center bg-black px-5 rounded-3xl text-white py-2 font-semibold"
         >
           Apply Filters
         </button>
+
+        <ExportCSVButton />
       </div>
     </form>
   );

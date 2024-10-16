@@ -25,9 +25,9 @@ export const ListingsContext = createContext<IListingsContextProps>({
     minBedroomsPlus: 0,
     maxBedroomsPlus: 100,
     city: "",
-    status: "",
-    lastStatus: "",
-    type: "",
+    status: [],
+    lastStatus: [],
+    type: [],
   },
   setFilters: () => {},
   setLoading: () => {},
@@ -50,9 +50,9 @@ export const ListingsContextWrapper = (props: any) => {
     minBedroomsPlus: 0,
     maxBedroomsPlus: 100,
     city: "",
-    status: "",
-    lastStatus: "",
-    type: "",
+    status: [],
+    lastStatus: [],
+    type: [],
   });
 
   const [loading, setLoading] = useState<boolean>(true);
