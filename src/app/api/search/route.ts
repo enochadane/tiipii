@@ -12,20 +12,17 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       ...(filters.minBedrooms !== undefined && {
         minBedrooms: filters.minBedrooms.toString(),
       }),
-      ...(filters.maxBedrooms !== undefined && {
-        maxBedrooms: filters.maxBedrooms.toString(),
+      ...(filters.minListPrice !== undefined && {
+        minPrice: filters.minListPrice.toString(),
       }),
-      ...(filters.minBathrooms !== undefined && {
-        minBaths: filters.minBathrooms.toString(),
+      ...(filters.maxListPrice !== undefined && {
+        maxPrice: filters.maxListPrice.toString(),
       }),
-      ...(filters.maxBathrooms !== undefined && {
-        maxBaths: filters.maxBathrooms.toString(),
+      ...(filters.listDate !== undefined && {
+        listDate: filters.listDate.toString(),
       }),
-      ...(filters.minBedroomsPlus !== undefined && {
-        minBedroomsPlus: filters.minBedroomsPlus.toString(),
-      }),
-      ...(filters.maxBedroomsPlus !== undefined && {
-        maxBedroomsPlus: filters.maxBedroomsPlus.toString(),
+      ...(filters.sortBy !== undefined && {
+        sortBy: filters.sortBy.toString(),
       }),
     };
 
@@ -38,6 +35,13 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     if (filters.type && Array.isArray(filters.type)) {
       filters.type.forEach((typeValue: string) => {
         params.append("type", typeValue);
+      });
+    }
+
+    if (filters.propertyType) {
+      const propertyTypes = filters.propertyType.split(",");
+      propertyTypes.forEach((propertyTypeValue: string) => {
+        params.append("propertyType", propertyTypeValue);
       });
     }
 

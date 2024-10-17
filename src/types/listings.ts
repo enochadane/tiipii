@@ -189,15 +189,15 @@ export interface IFilter {
   page: number;
   resultsPerPage: number;
   city: string;
+  minListPrice: number;
+  maxListPrice: number;
   minBedrooms: number;
-  maxBedrooms: number;
-  minBathrooms: number;
-  maxBathrooms: number;
-  minBedroomsPlus: number;
-  maxBedroomsPlus: number;
   status: string[];
   lastStatus: string[];
   type: string[];
+  filterLast45Days: boolean;
+  sortBy: string;
+  propertyType: string;
 }
 
 export type dropdownItemType = {

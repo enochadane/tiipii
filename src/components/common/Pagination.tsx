@@ -41,7 +41,7 @@ const Pagination = () => {
 
   return (
     <div className="flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0 px-10 xl:px-16 py-10">
-      {paginationRange && (
+      {paginationRange && paginationData.totalItems > 0 && (
         <div className="text-gray-700 text-base font-medium">
           Showing results {startIndex}-{endIndex} of {paginationData.totalItems}
         </div>

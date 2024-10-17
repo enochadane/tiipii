@@ -21,15 +21,15 @@ export const ListingsContext = createContext<IListingsContextProps>({
     page: 1,
     resultsPerPage: 96,
     minBedrooms: 0,
-    maxBedrooms: 100,
-    minBathrooms: 0,
-    maxBathrooms: 100,
-    minBedroomsPlus: 0,
-    maxBedroomsPlus: 100,
     city: "",
+    minListPrice: 0,
+    maxListPrice: 100000000,
     status: [],
     lastStatus: [],
     type: [],
+    filterLast45Days: false,
+    sortBy: "updatedOnDesc",
+    propertyType: "",
   },
   setFilters: () => {},
   setLoading: () => {},
@@ -48,15 +48,15 @@ export const ListingsContextWrapper = (props: any) => {
     page: 1,
     resultsPerPage: 96,
     minBedrooms: 0,
-    maxBedrooms: 100,
-    minBathrooms: 0,
-    maxBathrooms: 100,
-    minBedroomsPlus: 0,
-    maxBedroomsPlus: 100,
     city: "",
+    minListPrice: 1,
+    maxListPrice: 100000000,
     status: [],
     lastStatus: [],
     type: [],
+    filterLast45Days: false,
+    sortBy: "updatedOnDesc",
+    propertyType: "",
   });
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -83,10 +83,16 @@ export const ListingsContextWrapper = (props: any) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const requestBody = {
-          limit: paginationData.itemsPerPage,
-          ...filters,
-        };
+        const requestBody: any = filters;
+
+        if (filters.filterLast45Days) {
+          const today = new Date();
+          const past45Days = new Date(today);
+          past45Days.setDate(today.getDate() - 45);
+          requestBody.listDate = past45Days.toISOString().split("T")[0];
+        } else {
+          requestBody.listDate = undefined;
+        }
 
         const response = await fetch("/api/search", {
           method: "POST",

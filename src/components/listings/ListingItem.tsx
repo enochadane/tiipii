@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -55,16 +55,27 @@ const ListingItem = ({ listing }: IListingItemProps) => {
           )}
         </div>
 
-        <div className="pt-4 space-y-4 h-[207px] relative">
-          <div className="space-y-2 px-4">
+        <div className="pt-4 space-y-2 h-[207px] relative">
+          <div className="space-y-1 px-4">
             <div className="flex items-center">
-              <p className="text-2xl font-bold">
+              <p className="text-xl font-bold">
                 {formatPrice(listing.listPrice)}
               </p>
-              {listing.type !== "Sale" && (
+              {listing.type !== "Sale" ? (
                 <span className="text-base font-medium ml-1">/mo</span>
+              ) : (
+                <span className="text-xs ml-1">List Price</span>
               )}
             </div>
+
+            {listing.soldPrice > 0 && (
+              <div className="flex items-center">
+                <p className="text-xl font-bold">
+                  {formatPrice(listing.soldPrice)}
+                </p>
+                <span className="text-xs ml-1">Sold Price</span>
+              </div>
+            )}
 
             <div className="flex items-center justify-start space-x-2.5">
               <div className="flex space-x-2">
