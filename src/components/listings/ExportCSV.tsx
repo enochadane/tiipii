@@ -12,14 +12,6 @@ const ExportCSVButton = () => {
         { Filter: "Results Per Page", Value: filters.resultsPerPage || "96" },
         { Filter: "City", Value: filters.city || "All" },
         { Filter: "Min Bedrooms", Value: filters.minBedrooms || 0 },
-        { Filter: "Max Bedrooms", Value: filters.maxBedrooms || "Unlimited" },
-        { Filter: "Min Bathrooms", Value: filters.minBathrooms || 0 },
-        { Filter: "Max Bathrooms", Value: filters.maxBathrooms || "Unlimited" },
-        { Filter: "Min Bedrooms Plus", Value: filters.minBedroomsPlus || 0 },
-        {
-          Filter: "Max Bedrooms Plus",
-          Value: filters.maxBedroomsPlus || "Unlimited",
-        },
         {
           Filter: "Status",
           Value: filters.status ? filters.status.join(", ") : "All",
