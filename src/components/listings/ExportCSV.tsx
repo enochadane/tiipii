@@ -6,12 +6,24 @@ const ExportCSVButton = () => {
   const { listings, filters } = useListingsContext();
 
   const handleExportCSV = () => {
+    const today = new Date();
+    const past45Days = new Date(today);
+    past45Days.setDate(today.getDate() - 45);
     try {
       const filtersHeader = [
         { Filter: "Page", Value: filters.page || "1" },
         { Filter: "Results Per Page", Value: filters.resultsPerPage || "96" },
         { Filter: "City", Value: filters.city || "All" },
         { Filter: "Min Bedrooms", Value: filters.minBedrooms || 0 },
+        { Filter: "Min List Price", Value: filters.minListPrice || 1 },
+        { Filter: "Max List Price", Value: filters.maxListPrice || 100000000 },
+        {
+          Filter: "Min List Date",
+          Value: filters.filterLast45Days
+            ? past45Days.toISOString().split("T")[0]
+            : undefined,
+        },
+        { Filter: "Property Type", Value: filters.propertyType || "All" },
         {
           Filter: "Status",
           Value: filters.status ? filters.status.join(", ") : "All",

@@ -19,7 +19,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
         maxPrice: filters.maxListPrice.toString(),
       }),
       ...(filters.listDate !== undefined && {
-        listDate: filters.listDate.toString(),
+        minListDate: filters.listDate.toString(),
       }),
       ...(filters.sortBy !== undefined && {
         sortBy: filters.sortBy.toString(),

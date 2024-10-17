@@ -237,7 +237,7 @@ const FilterForm = () => {
           </label>
         </div>
 
-        <div className="w-1/2">
+        <div className="py-5 w-1/2">
           <label>
             Property Type:
             <Select
