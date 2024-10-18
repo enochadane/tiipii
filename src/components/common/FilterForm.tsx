@@ -49,18 +49,17 @@ const FilterForm = () => {
   ];
 
   const propertyTypeOptions = [
-    { value: "", label: "Select Property Type" },
     { value: "detached", label: "Detached" },
     { value: "semi-detached,semi-det condo", label: "Semi-Detached" },
     { value: "condo townhouse,att/row/twnhouse", label: "Townhouse" },
   ];
 
-  const handlePropertyTypeChange = (selectedOption: OptionType | null) => {
-    setFormData((prev) => ({
-      ...prev,
-      propertyType: selectedOption?.value || "",
-    }));
-  };
+  const sortOptions = [
+    { value: "listPriceAsc", label: "Price Ascending" },
+    { value: "listPriceDesc", label: "Price Descending" },
+    { value: "createdOnAsc", label: "Created On Ascending" },
+    { value: "createdOnDesc", label: "Created On Descending" },
+  ];
 
   const handleInputChange = (e: any) => {
     const { name, value } = e.target;
@@ -90,24 +89,19 @@ const FilterForm = () => {
     });
   };
 
-  const toggleSortBy = () => {
-    const newSortBy =
-      formData.sortBy === "listPriceAsc"
-        ? "listPriceDesc"
-        : formData.sortBy === "listPriceDesc"
-        ? "listPriceAsc"
-        : "listPriceAsc";
+  const handleSortChange = (selectedOption: OptionType | null) => {
+    if (selectedOption) {
+      setFormData((prev) => ({
+        ...prev,
+        sortBy: selectedOption.value,
+      }));
 
-    setFormData((prev) => ({
-      ...prev,
-      sortBy: newSortBy,
-    }));
-
-    setFilters({
-      ...filters,
-      sortBy: newSortBy,
-      page: 1,
-    });
+      setFilters({
+        ...filters,
+        sortBy: selectedOption.value,
+        page: 1,
+      });
+    }
   };
 
   const handleSubmit = (e: any) => {
@@ -126,7 +120,7 @@ const FilterForm = () => {
       type: [],
       filterLast45Days: false,
       sortBy: "updatedOnDesc",
-      propertyType: "",
+      propertyType: [],
       page: 1,
     };
     setFormData(resetData);
@@ -241,12 +235,15 @@ const FilterForm = () => {
           <label>
             Property Type:
             <Select
+              isMulti
               name="propertyType"
               options={propertyTypeOptions}
-              value={propertyTypeOptions.find(
-                (option) => option.value === formData.propertyType
+              value={propertyTypeOptions.filter((option) =>
+                formData.propertyType.includes(option.value)
               )}
-              onChange={handlePropertyTypeChange}
+              onChange={(selected) =>
+                handleMultiSelectChange(selected, "propertyType")
+              }
             />
           </label>
         </div>
@@ -281,20 +278,20 @@ const FilterForm = () => {
           </label>
         </div>
 
-        <div className="flex my-5">
-          <button
-            type="button"
-            className="flex justify-center bg-black px-5 rounded-3xl text-white py-2 font-semibold"
-            onClick={toggleSortBy}
-          >
-            Sort by Price:
-            {formData.sortBy === "listPriceAsc"
-              ? " Ascending"
-              : formData.sortBy === "listPriceDesc"
-              ? " Descending"
-              : " Not Applied"}
-          </button>
+        <div className="py-5 w-1/2">
+          <label>
+            Sort By:
+            <Select
+              name="sortBy"
+              options={sortOptions}
+              value={sortOptions.find(
+                (option) => option.value === formData.sortBy
+              )}
+              onChange={handleSortChange}
+            />
+          </label>
         </div>
+
         <ExportCSVButton />
       </div>
     </div>

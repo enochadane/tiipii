@@ -29,7 +29,7 @@ export const ListingsContext = createContext<IListingsContextProps>({
     type: [],
     filterLast45Days: false,
     sortBy: "updatedOnDesc",
-    propertyType: "",
+    propertyType: [],
   },
   setFilters: () => {},
   setLoading: () => {},
@@ -56,7 +56,7 @@ export const ListingsContextWrapper = (props: any) => {
     type: [],
     filterLast45Days: false,
     sortBy: "updatedOnDesc",
-    propertyType: "",
+    propertyType: [],
   });
 
   const [loading, setLoading] = useState<boolean>(true);

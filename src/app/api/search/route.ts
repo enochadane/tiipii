@@ -38,10 +38,12 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       });
     }
 
-    if (filters.propertyType) {
-      const propertyTypes = filters.propertyType.split(",");
-      propertyTypes.forEach((propertyTypeValue: string) => {
-        params.append("propertyType", propertyTypeValue);
+    if (filters.propertyType && Array.isArray(filters.propertyType)) {
+      filters.propertyType.forEach((propertyType: string) => {
+        const propertyTypeValues = propertyType.split(",");
+        propertyTypeValues.forEach((propertyTypeValue: string) => {
+          params.append("propertyType", propertyTypeValue.trim());
+        });
       });
     }
 
