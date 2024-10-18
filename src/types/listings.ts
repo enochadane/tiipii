@@ -197,7 +197,7 @@ export interface IFilter {
   type: string[];
   filterLast45Days: boolean;
   sortBy: string;
-  propertyType: string;
+  propertyType: string[];
 }
 
 export type dropdownItemType = {

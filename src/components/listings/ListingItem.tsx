@@ -15,7 +15,7 @@ const ListingItem = ({ listing }: IListingItemProps) => {
       <div className="bg-white rounded-lg shadow-md overflow-hidden mx-auto min-w-[280px] h-[467px] cursor-pointer">
         <div className="relative">
           <div className="absolute z-10 font-semibold text-sm top-4 left-4 text-gray-500 bg-white px-2 py-1.5 rounded">
-            {calculateRelativeTime(listing.listDate)}
+            {calculateRelativeTime(listing.updatedOn)}
           </div>
           <div className="h-64 relative">
             {listing?.images && listing.images?.length > 0 ? (
