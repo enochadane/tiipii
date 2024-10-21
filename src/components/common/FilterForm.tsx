@@ -52,6 +52,7 @@ const FilterForm = () => {
     { value: "detached", label: "Detached" },
     { value: "semi-detached,semi-det condo", label: "Semi-Detached" },
     { value: "condo townhouse,att/row/twnhouse", label: "Townhouse" },
+    { value: "condo apt", label: "Condo Apt" },
   ];
 
   const sortOptions = [
