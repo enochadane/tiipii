@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Select, { MultiValue } from "react-select";
 import { useListingsContext } from "@/context/ListingsContext";
 import ExportCSVButton from "@components/listings/ExportCSV";
@@ -21,7 +21,40 @@ const FilterForm = () => {
     filterLast45Days: filters.filterLast45Days,
     sortBy: filters.sortBy,
     propertyType: filters.propertyType,
+    neighborhood: filters.neighborhood,
   });
+
+  const [neighborhoodOptions, setNeighborhoodOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [loadingNeighborhoods, setLoadingNeighborhoods] = useState(false);
+
+  const fetchNeighborhoods = async (city: string) => {
+    if (!city) return;
+
+    setLoadingNeighborhoods(true);
+    try {
+      const response = await fetch(`/api/neighborhoods?city=${city}`);
+      const data = await response.json();
+      const neighborhoodsData = data.neighborhoods;
+
+      const options = Object.keys(neighborhoodsData).map((neighborhood) => ({
+        value: neighborhood,
+        label: `${neighborhood} (${neighborhoodsData[neighborhood]})`,
+      }));
+      setNeighborhoodOptions(options);
+    } catch (error) {
+      console.error("Error fetching neighborhoods:", error);
+    } finally {
+      setLoadingNeighborhoods(false);
+    }
+  };
+
+  useEffect(() => {
+    if (formData.city) {
+      fetchNeighborhoods(formData.city);
+    }
+  }, [formData.city]);
 
   const statusOptions = [
     { value: "A", label: "A" },
@@ -105,7 +138,7 @@ const FilterForm = () => {
     }
   };
 
-  const handleSubmit = (e: any) => {
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
     setFilters({ ...formData, page: 1 });
   };
@@ -122,10 +155,12 @@ const FilterForm = () => {
       filterLast45Days: false,
       sortBy: "updatedOnDesc",
       propertyType: [],
+      neighborhood: [],
       page: 1,
     };
     setFormData(resetData);
     setFilters({ ...resetData, page: 1 });
+    setNeighborhoodOptions([]);
   };
 
   return (
@@ -141,6 +176,27 @@ const FilterForm = () => {
               onChange={handleInputChange}
               className="p-1 w-full border border-gray-300 rounded-md shadow-sm"
             />
+          </label>
+        </div>
+
+        <div className="w-1/2 pt-3">
+          <label>
+            Neighborhoods:
+            {loadingNeighborhoods ? (
+              <p>Loading neighborhoods...</p>
+            ) : (
+              <Select
+                isMulti
+                name="neighborhood"
+                options={neighborhoodOptions}
+                value={neighborhoodOptions.filter((option) =>
+                  formData.neighborhood.includes(option.value)
+                )}
+                onChange={(selected) =>
+                  handleMultiSelectChange(selected, "neighborhood")
+                }
+              />
+            )}
           </label>
         </div>
 

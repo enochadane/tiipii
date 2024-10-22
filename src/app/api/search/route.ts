@@ -59,6 +59,12 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       });
     }
 
+    if (filters.neighborhood && Array.isArray(filters.neighborhood)) {
+      filters.neighborhood.forEach((neighborhoodValue: string) => {
+        params.append("neighborhood", neighborhoodValue);
+      });
+    }
+
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_REPLIERS_API}/listings?${params.toString()}`,
       {
