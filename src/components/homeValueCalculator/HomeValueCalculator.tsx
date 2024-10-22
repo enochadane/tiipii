@@ -103,6 +103,10 @@ export default function HomeValueCalculator() {
     }));
   };
 
+  const filteredStyles = homeDetails.details.propertyType.includes("townhouse")
+    ? styles
+    : styles.filter((style) => style.label !== "Stacked Townhouse");
+
   const handleAddressSelect = (addressComponents: {
     lat: number;
     lng: number;
@@ -247,22 +251,6 @@ export default function HomeValueCalculator() {
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
-          {/* <div className="w-1/3">
-            <label
-              htmlFor="garage"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Garage
-            </label>
-            <input
-              type="number"
-              id="garage"
-              name="garage"
-              value={homeDetails.details.numGarageSpaces}
-              onChange={(e) => handleChange(e, "details", "numGarageSpaces")}
-              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
-            />
-          </div> */}
         </div>
 
         <div className="flex space-x-4">
@@ -302,47 +290,13 @@ export default function HomeValueCalculator() {
               onChange={(e) => handleChange(e, "details", "style")}
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm bg-white outline-none"
             >
-              {styles.map((option) => (
+              {filteredStyles.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </select>
           </div>
-
-          {/* <div className="w-1/3">
-            <label
-              htmlFor="depth"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Depth
-            </label>
-            <input
-              type="number"
-              id="depth"
-              name="depth"
-              value={homeDetails.lot.depth}
-              onChange={(e) => handleChange(e, "lot", "depth")}
-              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
-            />
-          </div>
-
-          <div className="w-1/3">
-            <label
-              htmlFor="width"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Width
-            </label>
-            <input
-              type="number"
-              id="width"
-              name="width"
-              value={homeDetails.lot.width}
-              onChange={(e) => handleChange(e, "lot", "width")}
-              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
-            />
-          </div> */}
         </div>
 
         <div className="flex space-x-4">
@@ -406,23 +360,6 @@ export default function HomeValueCalculator() {
               className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
             />
           </div>
-
-          {/* <div className="w-1/3">
-            <label
-              htmlFor="annualAmount"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Annual Tax Amount
-            </label>
-            <input
-              type="number"
-              id="annualAmount"
-              name="annualAmount"
-              value={homeDetails.taxes.annualAmount}
-              onChange={(e) => handleChange(e, "taxes", "annualAmount")}
-              className="mt-1 p-2 block w-full border border-gray-300 rounded-md shadow-sm"
-            />
-          </div> */}
         </div>
 
         <button
