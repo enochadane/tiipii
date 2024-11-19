@@ -67,6 +67,7 @@ export default function HomeValueCalculator() {
       numGarageSpaces: 1,
       swimmingPool: false,
       extras: ",",
+      ravineLot: false,
     },
     lot: {
       depth: 100,
