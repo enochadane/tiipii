@@ -15,6 +15,7 @@ const validateHomeDetails = (address: any, details: any) => {
     { name: "details.numBedroomsPlus", value: details.numBedroomsPlus },
     { name: "details.numBathrooms", value: details.numBathrooms },
     { name: "details.swimmingPool", value: details.swimmingPool },
+    { name: "details.ravineLot", value: details.ravineLot },
   ];
 
   const missingFields = requiredFields
@@ -68,7 +69,6 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       minBaths: details.numBathrooms.toString(),
       style: details.style.toString(),
       minBedroomsPlus: details.numBedroomsPlus.toString(),
-      swimmingPool: "none",
       minSoldDate,
     };
 
@@ -78,14 +78,6 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     }
 
     const params = new URLSearchParams(paramsObj);
-
-    if (details.swimmingPool) {
-      params.delete("swimmingPool", "none");
-      const swimmingPoolValues = ["inground", "abv grnd", "indoor"];
-      swimmingPoolValues.forEach((value) => {
-        params.append("swimmingPool", value);
-      });
-    }
 
     propertyTypesArray.forEach((type) => {
       params.append("propertyType", type);
@@ -127,7 +119,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
           (acc: number, price: number) => acc + price,
           0
         );
-        const averageSoldPrice =
+        let averageSoldPrice =
           soldPrices.length > 0 ? totalSoldPrice / soldPrices.length : null;
         let minSoldPrice;
         let maxSoldPrice;
@@ -135,6 +127,18 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
         if (averageSoldPrice) {
           minSoldPrice = averageSoldPrice * 0.94;
           maxSoldPrice = averageSoldPrice * 1.06;
+        }
+
+        if (details.swimmingPool) {
+          minSoldPrice = minSoldPrice ? minSoldPrice * 1.06 : null;
+          averageSoldPrice = averageSoldPrice ? averageSoldPrice * 1.075 : null;
+          maxSoldPrice = maxSoldPrice ? maxSoldPrice * 1.1 : null;
+        }
+
+        if (details.ravineLot) {
+          minSoldPrice = minSoldPrice ? minSoldPrice * 1.02 : null;
+          averageSoldPrice = averageSoldPrice ? averageSoldPrice * 1.04 : null;
+          maxSoldPrice = maxSoldPrice ? maxSoldPrice * 1.06 : null;
         }
 
         return NextResponse.json(
