@@ -7,6 +7,7 @@ const nextConfig = {
     NEXT_PUBLIC_REPLIERS_API: process.env.REPLIERS_API,
     NEXT_PUBLIC_REPLIERS_API_KEY: process.env.REPLIERS_API_KEY,
     NEXT_PUBLIC_REPLIERS_IMAGE_URL: process.env.REPLIERS_IMAGE_URL,
+    NEXT_PUBLIC_DATABASE_URL: process.env.DATABASE_URL,
   },
   images: {
     remotePatterns: [
