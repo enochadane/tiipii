@@ -43,25 +43,25 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
 
   const { address, details }: HomeDetails = await request.json();
 
-  const { isValid, missingFields } = validateHomeDetails(address, details);
-  if (!isValid) {
-    return NextResponse.json(
-      {
-        error: `Validation failed. Missing required fields: ${(
-          missingFields as string[]
-        ).join(", ")}`,
-      },
-      { status: 400 }
-    );
-  }
-
-  const sqftRange = getSqftRange(Number(details.sqft));
-
-  const minSoldDate = getSixMonthsAgo();
-  const radiusValues = [1, 2, 5, 10, 20, 50];
-
   try {
     const user = await verifyAuthToken(authHeader);
+
+    const { isValid, missingFields } = validateHomeDetails(address, details);
+    if (!isValid) {
+      return NextResponse.json(
+        {
+          error: `Validation failed. Missing required fields: ${(
+            missingFields as string[]
+          ).join(", ")}`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const sqftRange = getSqftRange(Number(details.sqft));
+
+    const minSoldDate = getSixMonthsAgo();
+    const radiusValues = [1, 2, 5, 10, 20, 50];
 
     const propertyTypesArray = details.propertyType
       .split(",")
@@ -125,9 +125,9 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
         const { averagePrice, minPrice, maxPrice } =
           EstimationService.estimateValue(filteredListings, details);
 
-        const mlsNumbers = filteredListings.map((listing: any) => {
-          return { mlsNumber: listing.mlsNumber };
-        });
+        const mlsNumbers = filteredListings.map(
+          (listing: any) => listing.mlsNumber
+        );
 
         await EstimationService.processAndSaveData(
           address,

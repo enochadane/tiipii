@@ -47,7 +47,27 @@ class PropertyService {
       propertyData.userId = user.id;
       return PropertyRepository.saveProperty(propertyData);
     } catch (error) {
-      console.log("Error saving Property: ", error);
+      console.log("Error Saving Property: ", error);
+      throw error;
+    }
+  }
+
+  static async getProperties(userEmail: string, pageSize = 10, pageNumber = 1) {
+    try {
+      const [user] = await ProfileService.getUserIdByEmail(userEmail);
+
+      const offset = (pageNumber - 1) * pageSize;
+
+      const totalCount = await PropertyRepository.getTotalCount(user.id);
+      const properties = await PropertyRepository.getPropertiesWithEstimations(
+        user.id,
+        pageSize,
+        offset
+      );
+
+      return { totalCount, properties };
+    } catch (error) {
+      console.log("Error Fetching Properties: ", error);
       throw error;
     }
   }

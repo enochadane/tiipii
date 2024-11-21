@@ -23,7 +23,7 @@ class EstimationService {
         listings: estimation.listings,
       });
     } catch (error) {
-      console.log("Error saving Estimation: ", error);
+      console.log("Error Saving Estimation: ", error);
       throw error;
     }
   }
@@ -63,6 +63,21 @@ class EstimationService {
       maxPrice,
       averagePrice,
     };
+  }
+
+  static async getEstimations(
+    propertyId: string,
+    pageSize = 10,
+    pageNumber = 1
+  ) {
+    try {
+      const offset = (pageNumber - 1) * pageSize;
+
+      return EstimationRepository.getEstimations(propertyId, pageSize, offset);
+    } catch (error) {
+      console.log("Error Fetching Estimations: ", error);
+      throw error;
+    }
   }
 }
 
