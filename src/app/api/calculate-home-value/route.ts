@@ -33,6 +33,7 @@ const validateHomeDetails = (address: any, details: any) => {
 };
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
+  console.log("Request Headers: ", request.headers);
   const { address, details }: HomeDetails = await request.json();
 
   const { isValid, missingFields } = validateHomeDetails(address, details);
