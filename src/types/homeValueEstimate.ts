@@ -24,7 +24,7 @@ export interface HomeDetails {
     ravineLot: boolean;
     extras: string;
   };
-  lot?: {
+  lot: {
     depth: number;
     width: number;
   };
