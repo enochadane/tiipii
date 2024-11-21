@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyCognitoToken } from "@/utils/auth/cognitoVerifier";
 
 export default async function middleware(request: NextRequest) {
-  console.log("Headers: ", request.headers);
+  console.log("********** Middleware function started! **********");
+  console.log("Headers: ", request);
   const authHeader = request.headers.get("authorization");
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
