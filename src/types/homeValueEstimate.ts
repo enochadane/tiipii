@@ -18,12 +18,13 @@ export interface HomeDetails {
     numBedrooms: number;
     numBedroomsPlus: number;
     numBathrooms: number;
+    numBathroomsPlus: number;
     numGarageSpaces: number;
     swimmingPool: boolean;
     ravineLot: boolean;
     extras: string;
   };
-  lot: {
+  lot?: {
     depth: number;
     width: number;
   };

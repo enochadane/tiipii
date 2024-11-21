@@ -64,6 +64,7 @@ export default function HomeValueCalculator() {
       numBedrooms: 3,
       numBedroomsPlus: 0,
       numBathrooms: 3,
+      numBathroomsPlus: 0,
       numGarageSpaces: 1,
       swimmingPool: false,
       extras: ",",
@@ -81,8 +82,8 @@ export default function HomeValueCalculator() {
   const [loading, setLoading] = useState(false);
 
   const [soldListings, setSoldListings] = useState<any[]>([]);
-  const [minSoldPrice, setMinSoldPrice] = useState<number | null>(null);
-  const [maxSoldPrice, setMaxSoldPrice] = useState<number | null>(null);
+  const [minPrice, setMinSoldPrice] = useState<number | null>(null);
+  const [maxPrice, setMaxSoldPrice] = useState<number | null>(null);
   const [avgSoldPrice, setAvgSoldPrice] = useState<number | null>(null);
 
   const handleChange = (
@@ -174,9 +175,9 @@ export default function HomeValueCalculator() {
         return;
       }
 
-      setMinSoldPrice(soldData.minSoldPrice);
-      setMaxSoldPrice(soldData.maxSoldPrice);
-      setAvgSoldPrice(soldData.averageSoldPrice);
+      setMinSoldPrice(soldData.minPrice);
+      setMaxSoldPrice(soldData.maxPrice);
+      setAvgSoldPrice(soldData.averagePrice);
       setSoldListings(soldData.listings);
 
       setLoading(false);
@@ -408,13 +409,13 @@ export default function HomeValueCalculator() {
 
           <div className="flex mt-4">
             {loading && <PropagateLoader color="#3c68d6" />}
-            {avgSoldPrice && minSoldPrice && maxSoldPrice && (
+            {avgSoldPrice && minPrice && maxPrice && (
               <div className="space--5">
                 <h3 className="text-lg font-medium">Wocketship Estimate #2</h3>
 
                 <div className="flex space-x-5">
                   <p className="text-xl text-green-600 font-bold">
-                    Min: ${minSoldPrice.toLocaleString()}
+                    Min: ${minPrice.toLocaleString()}
                   </p>
 
                   <p className="text-xl text-green-600 font-bold">
@@ -422,7 +423,7 @@ export default function HomeValueCalculator() {
                   </p>
 
                   <p className="text-xl text-green-600 font-bold">
-                    Max: ${maxSoldPrice.toLocaleString()}
+                    Max: ${maxPrice.toLocaleString()}
                   </p>
                 </div>
               </div>
