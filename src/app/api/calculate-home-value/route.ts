@@ -37,13 +37,8 @@ const validateHomeDetails = (address: any, details: any) => {
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
   console.log("API called");
-  const requestHeaders = new Headers(request.headers);
-  const headerList = headers();
-  console.log("header method 1", requestHeaders.get("Authorization"));
-  console.log("header method 2", headerList.get("Authorization"));
-
-  const authHeader = request.headers.get("authorization");
-  console.log("header method 3", authHeader);
+  const authHeader = await request.headers.get("authorization");
+  console.log("header auth", authHeader);
 
   const { address, details }: HomeDetails = await request.json();
 
