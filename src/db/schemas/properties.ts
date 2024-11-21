@@ -6,6 +6,7 @@ import {
   integer,
   timestamp,
   index,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { profiles } from "@/db/schemas/profiles";
 
@@ -19,15 +20,16 @@ export const properties = pgTable(
     city: varchar("city", { length: 255 }).notNull(),
     sqft: varchar("sqft", { length: 255 }).notNull(),
     propertyType: varchar("property_type", { length: 255 }).notNull(),
-    propertyStyle: varchar("property_style", { length: 255 }).notNull(),
-    propertySize: integer("property_size"),
+    style: varchar("style", { length: 255 }).notNull(),
     lotWidth: numeric("lot_width"),
     lotDepth: numeric("lot_depth"),
-    livingBeds: integer("living_beds"),
-    livingBaths: integer("living_baths"),
-    basementBeds: integer("basement_beds"),
-    basementBath: integer("basement_bath"),
-    swimmingPool: varchar("swimming_pool", { length: 255 }),
+    numBedrooms: integer("num_bedrooms"),
+    numBathrooms: integer("num_bathrooms"),
+    numBedroomsPlus: integer("num_bedrooms_plus"),
+    numBathroomsPlus: integer("num_bathrooms_plus"),
+    yearBuilt: numeric("year_built"),
+    swimmingPool: boolean("swimming_pool").default(false),
+    ravineLot: boolean("ravine_lot").default(false),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

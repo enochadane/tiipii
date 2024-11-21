@@ -9,7 +9,6 @@ export const verifyAuthToken = async (authHeader: string | null) => {
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     throw new AuthorizationError("Unauthorized: No token provided");
   }
-  console.log("token verifier");
 
   try {
     const data = readFileSync(

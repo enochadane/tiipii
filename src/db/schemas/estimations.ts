@@ -14,9 +14,9 @@ export const estimations = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     propertyId: uuid("property_id").references(() => properties.id),
-    minSoldPrice: numeric("min_price"),
-    maxSoldPrice: numeric("max_price"),
-    averageSoldPrice: numeric("average_price"),
+    minPrice: numeric("min_price"),
+    maxPrice: numeric("max_price"),
+    averagePrice: numeric("average_price"),
     listings: text("listings")
       .array()
       .notNull()

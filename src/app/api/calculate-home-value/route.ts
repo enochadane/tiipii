@@ -5,6 +5,7 @@ import { getSixMonthsAgo } from "@/utils/homeValueEstimator/getSixMonthsAgo";
 import { verifyAuthToken } from "@/services/authService";
 import { AuthorizationError } from "@/utils/errors";
 import { headers } from "next/headers";
+import EstimationService from "@/services/estimationService";
 
 const validateHomeDetails = (address: any, details: any) => {
   const requiredFields = [
@@ -42,26 +43,25 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
 
   const { address, details }: HomeDetails = await request.json();
 
-  const { isValid, missingFields } = validateHomeDetails(address, details);
-  if (!isValid) {
-    return NextResponse.json(
-      {
-        error: `Validation failed. Missing required fields: ${(
-          missingFields as string[]
-        ).join(", ")}`,
-      },
-      { status: 400 }
-    );
-  }
-
-  const sqftRange = getSqftRange(Number(details.sqft));
-
-  const minSoldDate = getSixMonthsAgo();
-  const radiusValues = [1, 2, 5, 10, 20, 50];
-
   try {
     const user = await verifyAuthToken(authHeader);
-    console.log("auth user", user);
+
+    const { isValid, missingFields } = validateHomeDetails(address, details);
+    if (!isValid) {
+      return NextResponse.json(
+        {
+          error: `Validation failed. Missing required fields: ${(
+            missingFields as string[]
+          ).join(", ")}`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const sqftRange = getSqftRange(Number(details.sqft));
+
+    const minSoldDate = getSixMonthsAgo();
+    const radiusValues = [1, 2, 5, 10, 20, 50];
 
     const propertyTypesArray = details.propertyType
       .split(",")
@@ -122,40 +122,30 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       }
 
       if (filteredListings.length >= 3) {
-        const soldPrices = filteredListings.map(
-          (listing: any) => listing.soldPrice
+        const { averagePrice, minPrice, maxPrice } =
+          EstimationService.estimateValue(filteredListings, details);
+
+        const mlsNumbers = filteredListings.map(
+          (listing: any) => listing.mlsNumber
         );
-        const totalSoldPrice = soldPrices.reduce(
-          (acc: number, price: number) => acc + price,
-          0
+
+        await EstimationService.processAndSaveData(
+          address,
+          details,
+          {
+            minPrice,
+            maxPrice,
+            averagePrice,
+            listings: mlsNumbers,
+          },
+          (user as any).email
         );
-        let averageSoldPrice =
-          soldPrices.length > 0 ? totalSoldPrice / soldPrices.length : null;
-        let minSoldPrice;
-        let maxSoldPrice;
-
-        if (averageSoldPrice) {
-          minSoldPrice = averageSoldPrice * 0.94;
-          maxSoldPrice = averageSoldPrice * 1.06;
-        }
-
-        if (details.swimmingPool) {
-          minSoldPrice = minSoldPrice ? minSoldPrice * 1.06 : null;
-          averageSoldPrice = averageSoldPrice ? averageSoldPrice * 1.075 : null;
-          maxSoldPrice = maxSoldPrice ? maxSoldPrice * 1.1 : null;
-        }
-
-        if (details.ravineLot) {
-          minSoldPrice = minSoldPrice ? minSoldPrice * 1.02 : null;
-          averageSoldPrice = averageSoldPrice ? averageSoldPrice * 1.04 : null;
-          maxSoldPrice = maxSoldPrice ? maxSoldPrice * 1.06 : null;
-        }
 
         return NextResponse.json(
           {
-            minSoldPrice,
-            maxSoldPrice,
-            averageSoldPrice,
+            minPrice,
+            maxPrice,
+            averagePrice,
             listings: filteredListings,
           },
           { status: 200 }

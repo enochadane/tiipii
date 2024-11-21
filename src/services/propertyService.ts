@@ -1,0 +1,76 @@
+import PropertyRepository from "@/repositories/Property";
+import ProfileService from "@/services/profileService";
+
+type PropertyData = {
+  lat: any;
+  lng: any;
+  city: any;
+  zip: any;
+  sqft: any;
+  propertyType: any;
+  style: any;
+  lotWidth: any;
+  lotDepth: any;
+  numBedrooms: any;
+  numBedroomsPlus: any;
+  numBathrooms: any;
+  numBathroomsPlus: any;
+  yearBuilt: any;
+  swimmingPool: any;
+  ravineLot: any;
+  userId?: string;
+};
+
+class PropertyService {
+  static async saveProperty(address: any, details: any, userEmail: string) {
+    const propertyData: PropertyData = {
+      lat: address.lat,
+      lng: address.lng,
+      city: address.city,
+      zip: address.zip,
+      sqft: details.sqft,
+      propertyType: details.propertyType,
+      style: details.style,
+      lotWidth: details.width,
+      lotDepth: details.depth,
+      numBedrooms: details.numBedrooms,
+      numBedroomsPlus: details.numBedroomsPlus,
+      numBathrooms: details.numBathrooms,
+      numBathroomsPlus: details.numBathroomsPlus,
+      yearBuilt: details.yearBuilt,
+      swimmingPool: details.swimmingPool,
+      ravineLot: details.ravineLot,
+    };
+
+    try {
+      const [user] = await ProfileService.getUserIdByEmail(userEmail);
+      propertyData.userId = user.id;
+      return PropertyRepository.saveProperty(propertyData);
+    } catch (error) {
+      console.log("Error Saving Property: ", error);
+      throw error;
+    }
+  }
+
+  static async getProperties(userEmail: string, pageSize = 10, pageNumber = 1) {
+    try {
+      const [user] = await ProfileService.getUserIdByEmail(userEmail);
+
+      const offset = (pageNumber - 1) * pageSize;
+
+      const totalCount = await PropertyRepository.getTotalCount(user.id);
+      const properties = await PropertyRepository.getPropertiesWithEstimations(
+        user.id,
+        pageSize,
+        offset
+      );
+
+      return { totalCount, properties };
+    } catch (error) {
+      console.log("Error Fetching Properties: ", error);
+      throw error;
+    }
+  }
+}
+
+export default PropertyService;
