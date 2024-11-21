@@ -36,9 +36,9 @@ const validateHomeDetails = (address: any, details: any) => {
 };
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
-  console.log("API called");
-  const authHeader = await request.headers.get("authorization");
-  console.log("header auth", authHeader);
+  const headerList = headers();
+
+  const authHeader = headerList.get("Authorization");
 
   const { address, details }: HomeDetails = await request.json();
 
@@ -60,8 +60,8 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const radiusValues = [1, 2, 5, 10, 20, 50];
 
   try {
-    // const user = await verifyAuthToken(authHeader);
-    // console.log("auth user", user);
+    const user = await verifyAuthToken(authHeader);
+    console.log("auth user", user);
 
     const propertyTypesArray = details.propertyType
       .split(",")
