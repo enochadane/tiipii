@@ -17,7 +17,7 @@ export async function middleware(request: NextRequest) {
     const payload = await verifyCognitoToken(idToken);
     console.log("Verified Token Payload:", payload);
 
-    request.headers.set("x-user", JSON.stringify(payload));
+    request.headers.set("user", JSON.stringify(payload));
 
     return NextResponse.next();
   } catch (err) {
