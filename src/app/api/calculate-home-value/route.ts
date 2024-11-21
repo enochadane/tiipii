@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { HomeDetails } from "@/types/homeValueEstimate";
 import { getSqftRange } from "@/utils/homeValueEstimator/getSqftRange";
 import { getSixMonthsAgo } from "@/utils/homeValueEstimator/getSixMonthsAgo";
+import { verifyAuthToken } from "@/services/authService";
+import { AuthorizationError } from "@/utils/errors";
 
 const validateHomeDetails = (address: any, details: any) => {
   const requiredFields = [
@@ -33,7 +35,8 @@ const validateHomeDetails = (address: any, details: any) => {
 };
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
-  console.log("Request Headers: ", request.headers);
+  const authHeader = request.headers.get("authorization");
+
   const { address, details }: HomeDetails = await request.json();
 
   const { isValid, missingFields } = validateHomeDetails(address, details);
@@ -54,6 +57,9 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const radiusValues = [1, 2, 5, 10, 20, 50];
 
   try {
+    const user = await verifyAuthToken(authHeader);
+    console.log("auth user", user);
+
     const propertyTypesArray = details.propertyType
       .split(",")
       .map((type) => type.trim());
@@ -158,9 +164,13 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error fetching sold listings:", error);
+    if (error instanceof AuthorizationError) {
+      return NextResponse.json({ error: error.message }, { status: 401 });
+    }
+
+    console.error("Internal Server Error:", error);
     return NextResponse.json(
-      { error: "Error fetching sold listings." },
+      { error: "Internal Server Error" },
       { status: 500 }
     );
   }
