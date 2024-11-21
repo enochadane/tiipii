@@ -65,9 +65,8 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const radiusValues = [1, 2, 5, 10, 20, 50];
 
   try {
-    console.log("Auth Header in api: ", authHeader);
-    const user = await verifyAuthToken(authHeader);
-    console.log("auth user", user);
+    // const user = await verifyAuthToken(authHeader);
+    // console.log("auth user", user);
 
     const propertyTypesArray = details.propertyType
       .split(",")
