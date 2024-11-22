@@ -4,11 +4,19 @@ import { properties } from "@/db/schemas/properties";
 import { estimations } from "@/db/schemas/estimations";
 
 class PropertyRepository {
+  static async getPropertyById(propertyId: string) {
+    return db.select().from(properties).where(eq(properties.id, propertyId));
+  }
+
   static async saveProperty(propertyData: any) {
     return db.insert(properties).values(propertyData).returning();
   }
 
-  static async getPropertiesWithEstimations(userId: string, limit: number, offset: number) {
+  static async getPropertiesWithEstimations(
+    userId: string,
+    limit: number,
+    offset: number
+  ) {
     const rows = await db
       .select({
         properties: properties,

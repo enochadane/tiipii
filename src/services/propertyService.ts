@@ -1,5 +1,6 @@
 import PropertyRepository from "@/repositories/Property";
 import ProfileService from "@/services/profileService";
+import { mapPropertyData } from "@/utils/mapPropertyData";
 
 type PropertyData = {
   lat: any;
@@ -22,6 +23,16 @@ type PropertyData = {
 };
 
 class PropertyService {
+  static async getPropertyById(propertyId: string) {
+    try {
+      const [property] = await PropertyRepository.getPropertyById(propertyId);
+      return mapPropertyData(property);
+    } catch (error) {
+      console.log("Error Fetching Property: ", error);
+      throw error;
+    }
+  }
+
   static async saveProperty(address: any, details: any, userEmail: string) {
     const propertyData: PropertyData = {
       lat: address.lat,
