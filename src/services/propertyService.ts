@@ -6,6 +6,7 @@ type PropertyData = {
   lat: any;
   lng: any;
   city: any;
+  fullAddress: any;
   zip: any;
   sqft: any;
   propertyType: any;
@@ -16,6 +17,7 @@ type PropertyData = {
   numBedroomsPlus: any;
   numBathrooms: any;
   numBathroomsPlus: any;
+  basementFinished: any;
   yearBuilt: any;
   swimmingPool: any;
   ravineLot: any;
@@ -38,16 +40,18 @@ class PropertyService {
       lat: address.lat,
       lng: address.lng,
       city: address.city,
+      fullAddress: address.fullAddress,
       zip: address.zip,
       sqft: details.sqft,
       propertyType: details.propertyType,
       style: details.style,
-      lotWidth: details.width,
-      lotDepth: details.depth,
+      lotWidth: details.lotWidth,
+      lotDepth: details.lotDepth,
       numBedrooms: details.numBedrooms,
       numBedroomsPlus: details.numBedroomsPlus,
       numBathrooms: details.numBathrooms,
       numBathroomsPlus: details.numBathroomsPlus,
+      basementFinished: details.basementFinished,
       yearBuilt: details.yearBuilt,
       swimmingPool: details.swimmingPool,
       ravineLot: details.ravineLot,
