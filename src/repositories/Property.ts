@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { properties } from "@/db/schemas/properties";
 import { estimations } from "@/db/schemas/estimations";
@@ -17,31 +17,24 @@ class PropertyRepository {
     limit: number,
     offset: number
   ) {
-    const rows = await db
-      .select({
-        properties: properties,
-        estimations: estimations,
-      })
+    const propertyData = await db
+      .select()
       .from(properties)
-      .leftJoin(estimations, eq(properties.id, estimations.propertyId))
       .where(eq(properties.userId, userId))
       .limit(limit)
       .offset(offset);
 
-    const propertiesWithEstimations = rows.reduce((acc: any[], row) => {
-      const existingProperty = acc.find((p) => p.id === row.properties.id);
+    const propertyIds = propertyData.map((p) => p.id);
 
-      if (existingProperty) {
-        existingProperty.estimations.push(row.estimations);
-      } else {
-        acc.push({
-          ...row.properties,
-          estimations: row.estimations ? [row.estimations] : [],
-        });
-      }
+    const estimationData = await db
+      .select()
+      .from(estimations)
+      .where(inArray(estimations.propertyId, propertyIds));
 
-      return acc;
-    }, []);
+    const propertiesWithEstimations = propertyData.map((property) => ({
+      ...property,
+      estimations: estimationData.filter((e) => e.propertyId === property.id),
+    }));
 
     return propertiesWithEstimations;
   }
