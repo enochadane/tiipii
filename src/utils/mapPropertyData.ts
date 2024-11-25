@@ -12,6 +12,8 @@ export function mapPropertyData(property: any) {
     numBathrooms: property.numBathrooms,
     numBedroomsPlus: property.numBedroomsPlus,
     numBathroomsPlus: property.numBathroomsPlus,
+    swimmingPool: property.swimmingPool,
+    ravineLot: property.ravineLot,
   };
   return { address, details };
 }
