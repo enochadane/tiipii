@@ -1,4 +1,4 @@
-import { count, eq, inArray } from "drizzle-orm";
+import { asc, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { properties } from "@/db/schemas/properties";
 import { estimations } from "@/db/schemas/estimations";
@@ -15,12 +15,16 @@ class PropertyRepository {
   static async getPropertiesWithEstimations(
     userId: string,
     limit: number,
-    offset: number
+    offset: number,
+    sortOrder: string
   ) {
+    const orderDirection = sortOrder === "desc" ? desc : asc;
+
     const propertyData = await db
       .select()
       .from(properties)
       .where(eq(properties.userId, userId))
+      .orderBy(orderDirection(properties.createdAt))
       .limit(limit)
       .offset(offset);
 
@@ -46,6 +50,16 @@ class PropertyRepository {
       .where(eq(properties.userId, userId));
 
     return totalCount;
+  }
+
+  static async updateProperty(
+    propertyId: string,
+    updates: Record<string, any>
+  ) {
+    return db
+      .update(properties)
+      .set(updates)
+      .where(eq(properties.id, propertyId));
   }
 }
 

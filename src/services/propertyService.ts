@@ -1,28 +1,9 @@
 import PropertyRepository from "@/repositories/Property";
 import ProfileService from "@/services/profileService";
-import { mapPropertyData } from "@/utils/mapPropertyData";
-
-type PropertyData = {
-  lat: any;
-  lng: any;
-  city: any;
-  fullAddress: any;
-  zip: any;
-  sqft: any;
-  propertyType: any;
-  style: any;
-  lotWidth: any;
-  lotDepth: any;
-  numBedrooms: any;
-  numBedroomsPlus: any;
-  numBathrooms: any;
-  numBathroomsPlus: any;
-  basementFinished: any;
-  yearBuilt: any;
-  swimmingPool: any;
-  ravineLot: any;
-  userId?: string;
-};
+import {
+  mapPropertyData,
+  reverseMapPropertyData,
+} from "@/utils/mapPropertyData";
 
 class PropertyService {
   static async getPropertyById(propertyId: string) {
@@ -36,26 +17,7 @@ class PropertyService {
   }
 
   static async saveProperty(address: any, details: any, userEmail: string) {
-    const propertyData: PropertyData = {
-      lat: address.lat,
-      lng: address.lng,
-      city: address.city,
-      fullAddress: address.fullAddress,
-      zip: address.zip,
-      sqft: details.sqft,
-      propertyType: details.propertyType,
-      style: details.style,
-      lotWidth: details.lotWidth,
-      lotDepth: details.lotDepth,
-      numBedrooms: details.numBedrooms,
-      numBedroomsPlus: details.numBedroomsPlus,
-      numBathrooms: details.numBathrooms,
-      numBathroomsPlus: details.numBathroomsPlus,
-      basementFinished: details.basementFinished,
-      yearBuilt: details.yearBuilt,
-      swimmingPool: details.swimmingPool,
-      ravineLot: details.ravineLot,
-    };
+    const propertyData: any = reverseMapPropertyData(address, details);
 
     try {
       const [user] = await ProfileService.getUserIdByEmail(userEmail);
@@ -67,7 +29,12 @@ class PropertyService {
     }
   }
 
-  static async getProperties(userEmail: string, pageSize = 10, pageNumber = 1) {
+  static async getProperties(
+    userEmail: string,
+    pageSize = 10,
+    pageNumber = 1,
+    sortOrder: string = "asc"
+  ) {
     try {
       const [user] = await ProfileService.getUserIdByEmail(userEmail);
 
@@ -77,12 +44,23 @@ class PropertyService {
       const properties = await PropertyRepository.getPropertiesWithEstimations(
         user.id,
         pageSize,
-        offset
+        offset,
+        sortOrder
       );
 
       return { totalCount, properties };
     } catch (error) {
       console.log("Error Fetching Properties: ", error);
+      throw error;
+    }
+  }
+
+  static async updateProperty(propertyId: string, address: any, details: any) {
+    try {
+      const updates = reverseMapPropertyData(address, details);
+      return PropertyRepository.updateProperty(propertyId, updates);
+    } catch (error) {
+      console.log("Error updating Properties: ", error);
       throw error;
     }
   }

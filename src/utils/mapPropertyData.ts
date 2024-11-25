@@ -17,3 +17,26 @@ export function mapPropertyData(property: any) {
   };
   return { address, details };
 }
+
+export function reverseMapPropertyData(address: any, details: any) {
+  return {
+    lat: address.lat,
+    lng: address.lng,
+    city: address.city,
+    zip: address.zip,
+    fullAddress: address.fullAddress,
+    sqft: details.sqft,
+    lotWidth: details.lotWidth,
+    lotDepth: details.lotDepth,
+    propertyType: details.propertyType,
+    style: details.style,
+    numBedrooms: details.numBedrooms,
+    numBathrooms: details.numBathrooms,
+    numBedroomsPlus: details.numBedroomsPlus,
+    numBathroomsPlus: details.numBathroomsPlus,
+    basementFinished: details.basementFinished,
+    yearBuilt: details.yearBuilt,
+    swimmingPool: details.swimmingPool,
+    ravineLot: details.ravineLot,
+  };
+}
