@@ -14,11 +14,13 @@ export const GET = async (request: NextRequest): Promise<NextResponse> => {
 
     const pageSize = parseInt(searchParams.get("pageSize") || "10", 10);
     const pageNumber = parseInt(searchParams.get("pageNumber") || "1", 10);
+    const sortOrder = searchParams.get("sortOrder") || "asc";
 
     const { totalCount, properties } = await PropertyService.getProperties(
       user.email,
       pageSize,
-      pageNumber
+      pageNumber,
+      sortOrder
     );
 
     return NextResponse.json(

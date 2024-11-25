@@ -29,7 +29,12 @@ class PropertyService {
     }
   }
 
-  static async getProperties(userEmail: string, pageSize = 10, pageNumber = 1) {
+  static async getProperties(
+    userEmail: string,
+    pageSize = 10,
+    pageNumber = 1,
+    sortOrder: string = "asc"
+  ) {
     try {
       const [user] = await ProfileService.getUserIdByEmail(userEmail);
 
@@ -39,7 +44,8 @@ class PropertyService {
       const properties = await PropertyRepository.getPropertiesWithEstimations(
         user.id,
         pageSize,
-        offset
+        offset,
+        sortOrder
       );
 
       return { totalCount, properties };
