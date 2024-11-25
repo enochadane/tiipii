@@ -7,6 +7,7 @@ import {
   timestamp,
   index,
   boolean,
+  text,
 } from "drizzle-orm/pg-core";
 import { profiles } from "@/db/schemas/profiles";
 
@@ -18,6 +19,7 @@ export const properties = pgTable(
     lat: numeric("lat").notNull(),
     lng: numeric("lng").notNull(),
     city: varchar("city", { length: 255 }).notNull(),
+    fullAddress: text("full_address"),
     sqft: varchar("sqft", { length: 255 }).notNull(),
     propertyType: varchar("property_type", { length: 255 }).notNull(),
     style: varchar("style", { length: 255 }).notNull(),
@@ -25,6 +27,7 @@ export const properties = pgTable(
     lotDepth: numeric("lot_depth"),
     numBedrooms: integer("num_bedrooms"),
     numBathrooms: integer("num_bathrooms"),
+    basementFinished: boolean("basement_finished"),
     numBedroomsPlus: integer("num_bedrooms_plus"),
     numBathroomsPlus: integer("num_bathrooms_plus"),
     yearBuilt: numeric("year_built"),

@@ -15,6 +15,13 @@
       "when": 1732218070007,
       "tag": "0001_ambitious_inhumans",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1732521250653,
+      "tag": "0002_steady_shiva",
+      "breakpoints": true
     }
   ]
 }
