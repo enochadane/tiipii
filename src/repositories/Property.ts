@@ -47,6 +47,16 @@ class PropertyRepository {
 
     return totalCount;
   }
+
+  static async updateProperty(
+    propertyId: string,
+    updates: Record<string, any>
+  ) {
+    return db
+      .update(properties)
+      .set(updates)
+      .where(eq(properties.id, propertyId));
+  }
 }
 
 export default PropertyRepository;

@@ -4,3 +4,10 @@ export class AuthorizationError extends Error {
     this.name = "AuthorizationError";
   }
 }
+
+export class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NotFoundError";
+  }
+}
