@@ -6,22 +6,25 @@ import Select, { MultiValue } from "react-select";
 import PriceSummary from "@/components/offMarket/PriceSummary";
 import HarvastUserSelector from "@/components/offMarket/HarvastUserSelector";
 import debounce from "lodash.debounce";
-
-interface OptionType {
-  value: string;
-  label: string;
-}
+import { OptionType } from "@/types/offMarket";
+import { useOffMarketContext } from "@/context/OffMarketContext";
+import PaymentForm from "@/components/form/stripe/PaymentForm";
 
 const OffMarketListings = () => {
-  const [subtotal, setSubtotal] = useState<number>(0);
+  const {
+    city,
+    setCity,
+    neighborhoods,
+    setNeighborhoods,
+    subtotal,
+    setSubtotal,
+    setSelectedUser,
+  } = useOffMarketContext();
   const [currentStep, setCurrentStep] = useState(0);
-  const [city, setCity] = useState("");
-  const [neighborhoods, setNeighborhoods] = useState<string[]>([]);
   const [neighborhoodOptions, setNeighborhoodOptions] = useState<
     { value: string; label: string }[]
   >([]);
   const [loadingNeighborhoods, setLoadingNeighborhoods] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<OptionType | null>(null);
 
   const fetchNeighborhoods = useCallback(
     debounce(async (city: string) => {
@@ -84,7 +87,6 @@ const OffMarketListings = () => {
   };
 
   const handleNext = () => setCurrentStep((prev) => prev + 1);
-  const handleBack = () => setCurrentStep((prev) => Math.max(0, prev - 1));
 
   return (
     <div className="max-w-4xl mx-auto p-4 mt-20">
@@ -138,23 +140,7 @@ const OffMarketListings = () => {
 
       {currentStep === 1 && (
         <div className="text-center">
-          <h2 className="text-xl font-medium mb-4">Checkout</h2>
-          <p className="text-lg mb-4">
-            You’re about to purchase off-market listings for{" "}
-            <strong>${subtotal}</strong>.
-          </p>
-          <button
-            className="px-4 py-2 bg-green-500 text-white rounded shadow"
-            onClick={() => alert("Redirect to payment gateway")}
-          >
-            Pay Now
-          </button>
-          <button
-            className="mt-2 px-4 py-2 bg-gray-300 text-black rounded shadow"
-            onClick={handleBack}
-          >
-            Back
-          </button>
+          <PaymentForm />
         </div>
       )}
     </div>
