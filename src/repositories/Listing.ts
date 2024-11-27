@@ -1,6 +1,6 @@
 import { db } from "@/db";
-import { listings } from "@/db/schemas/listings";
-import { eq, and, isNull, inArray, sql } from "drizzle-orm";
+import { listings, lower } from "@/db/schemas/listings";
+import { eq, and, isNull, sql, ne, or } from "drizzle-orm";
 
 class ListingRepository {
   static async getNeighborhoodAggregates(city: string) {
@@ -13,10 +13,15 @@ class ListingRepository {
       .from(listings)
       .where(
         and(
+          or(
+            eq(lower(listings.lastStatus), "ter"),
+            eq(lower(listings.lastStatus), "exp")
+          ),
           isNull(listings.activeListingId),
           eq(sql`LOWER(${listings.city})`, lowerCity),
           sql`${listings.listDate} >= CURRENT_DATE - INTERVAL '45 days'`,
-          inArray(sql`LOWER(${listings.lastStatus})`, ["ter", "exp"])
+          eq(lower(listings.type), "sale"),
+          ne(lower(listings.propertyType), "condo apt")
         )
       )
       .groupBy(listings.neighborhood)

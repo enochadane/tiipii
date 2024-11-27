@@ -21,6 +21,7 @@ const OffMarketListings = () => {
     { value: string; label: string }[]
   >([]);
   const [loadingNeighborhoods, setLoadingNeighborhoods] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<OptionType | null>(null);
 
   const fetchNeighborhoods = useCallback(
     debounce(async (city: string) => {
@@ -78,6 +79,10 @@ const OffMarketListings = () => {
     setSubtotal(total);
   };
 
+  const handleUserSelect = (user: OptionType | null) => {
+    setSelectedUser(user);
+  };
+
   const handleNext = () => setCurrentStep((prev) => prev + 1);
   const handleBack = () => setCurrentStep((prev) => Math.max(0, prev - 1));
 
@@ -119,7 +124,7 @@ const OffMarketListings = () => {
               </label>
             </div>
           </div>
-          <HarvastUserSelector onSelect={() => {}} onNext={() => {}} />
+          <HarvastUserSelector onUserSelect={handleUserSelect} />
           <PriceSummary subtotal={subtotal} />
           <button
             className="mt-4 px-4 py-2 bg-primary text-white rounded shadow"
