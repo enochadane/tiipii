@@ -82,7 +82,7 @@ export const listings = pgTable(
       scale: 2,
     }),
     numBedroomsPlus: numeric("num_bedrooms_plus", { precision: 12, scale: 2 }),
-    numFireplaces: numeric("num_fireplaces", { precision: 12, scale: 2 }),
+    numFireplaces: boolean("num_fireplaces"),
     numParkingSpaces: numeric("num_parking_spaces", {
       precision: 12,
       scale: 2,
@@ -180,6 +180,7 @@ export const listings = pgTable(
     updatedAt: timestamp("updated_at")
       .defaultNow()
       .$onUpdateFn(() => new Date()),
+    harvastValue: numeric("harvast_value", { precision: 12, scale: 2 }),
   },
   (table) => {
     return {
