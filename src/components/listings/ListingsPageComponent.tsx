@@ -9,7 +9,7 @@ import { formatNumberWithCommas } from "@/utils/formatBudget";
 import FilterForm from "../common/FilterForm";
 
 const ListingsPageComponent = () => {
-  const { paginationData } = useListingsContext();
+  const { paginationData, filters, setFilters } = useListingsContext();
 
   return (
     <div className="w-full">
