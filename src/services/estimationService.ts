@@ -58,6 +58,24 @@ class EstimationService {
     }
   }
 
+  static async getAllEstimationsByAPropertyId(propertyId: string) {
+    try {
+      return EstimationRepository.getAllEstimationsByAPropertyId(propertyId);
+    } catch (error) {
+      console.log("Error Fetching Estimations: ", error);
+      throw error;
+    }
+  }
+
+  static async updateEstimation(estimationId: string, estimation: any) {
+    try {
+      return EstimationRepository.updateEstimation(estimationId, estimation);
+    } catch (error) {
+      console.log("Error updating Estimation: ", error);
+      throw error;
+    }
+  }
+
   static estimateValue(filteredListings: any, details: any) {
     const soldPrices = filteredListings.map(
       (listing: any) => listing.soldPrice
@@ -95,9 +113,13 @@ class EstimationService {
     };
   }
 
-  static async calculateEstimate(address: any, details: any) {
+  static async calculateEstimate(
+    address: any,
+    details: any,
+    maxSoldDate?: any
+  ) {
     const sqftRange = getSqftRange(Number(details.sqft));
-    const minSoldDate = getSixMonthsAgo();
+    const minSoldDate = getSixMonthsAgo(maxSoldDate);
     const radiusValues = [1, 2, 5, 10, 20, 50];
 
     const propertyTypesArray = details.propertyType
@@ -118,6 +140,11 @@ class EstimationService {
       minBedroomsPlus: details.numBedroomsPlus.toString(),
       minSoldDate,
     };
+
+    if (maxSoldDate) {
+      maxSoldDate = new Date(maxSoldDate).toISOString().split("T")[0];
+      paramsObj.maxSoldDate = maxSoldDate;
+    }
 
     if (Number(details.sqft) >= 1500) {
       paramsObj.minSqft = sqftRange.min.toString();

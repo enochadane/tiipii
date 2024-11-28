@@ -15,7 +15,11 @@ export function mapPropertyData(property: any) {
     swimmingPool: property.swimmingPool,
     ravineLot: property.ravineLot,
   };
-  return { address, details };
+  const timestamps = {
+    createdAt: property.createdAt,
+    updatedAt: property.updatedAt,
+  };
+  return { address, details, timestamps };
 }
 
 export function reverseMapPropertyData(address: any, details: any) {

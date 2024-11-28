@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAuthToken } from "@/services/authService";
 import { AuthorizationError, NotFoundError } from "@/utils/errors";
 import PropertyService from "@/services/propertyService";
+import EstimationService from "@/services/estimationService";
 
 export const PUT = async (
   request: NextRequest,
@@ -24,8 +25,39 @@ export const PUT = async (
       throw new NotFoundError("Property not found.");
     }
 
+    const {
+      address: savedAddress,
+      details: savedDetails,
+      timestamps,
+    } = await PropertyService.getPropertyById(propertyId);
+
+    const { minPrice, maxPrice, averagePrice, mlsNumbers } =
+      await EstimationService.calculateEstimate(
+        savedAddress,
+        savedDetails,
+        timestamps.createdAt
+      );
+
+    const estimations = await EstimationService.getAllEstimationsByAPropertyId(
+      propertyId
+    );
+
+    for (const estimation of estimations) {
+      const updatedEstimationData = {
+        minPrice,
+        maxPrice,
+        averagePrice,
+        listings: mlsNumbers,
+      };
+
+      await EstimationService.updateEstimation(
+        estimation.id,
+        updatedEstimationData
+      );
+    }
+
     return NextResponse.json(
-      { message: "Property updated successfully." },
+      { message: "Property and Estimations updated successfully." },
       { status: 200 }
     );
   } catch (error) {
