@@ -18,6 +18,7 @@ const OffMarketListings = () => {
     setNeighborhoods,
     subtotal,
     setSubtotal,
+    selectedUser,
     setSelectedUser,
   } = useOffMarketContext();
   const [currentStep, setCurrentStep] = useState(0);
@@ -43,6 +44,18 @@ const OffMarketListings = () => {
           label: `${neighborhood} (${neighborhoodsData[neighborhood]})`,
         }));
         setNeighborhoodOptions(options);
+
+        const allSelectedNeighborhoods = options.map((option) => option.value);
+        setNeighborhoods(allSelectedNeighborhoods);
+
+        const total = options.reduce((sum, option) => {
+          const count = parseInt(
+            option.label.match(/\((\d+)\)/)?.[1] || "0",
+            10
+          );
+          return sum + count * 25;
+        }, 0);
+        setSubtotal(total);
       } catch (error) {
         console.error("Error fetching neighborhoods:", error);
       } finally {
@@ -131,7 +144,7 @@ const OffMarketListings = () => {
           <button
             className="mt-4 px-4 py-2 bg-primary text-white rounded shadow"
             onClick={handleNext}
-            disabled={subtotal === 0}
+            disabled={subtotal === 0 || selectedUser?.value == ""}
           >
             Proceed to Checkout
           </button>

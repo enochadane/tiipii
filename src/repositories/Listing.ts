@@ -19,7 +19,7 @@ class ListingRepository {
           ),
           isNull(listings.activeListingId),
           eq(sql`LOWER(${listings.city})`, lowerCity),
-          sql`${listings.listDate} >= CURRENT_DATE - INTERVAL '45 days'`,
+          sql`${listings.listDate} >= CURRENT_DATE - INTERVAL '90 days'`,
           eq(lower(listings.type), "sale"),
           ne(lower(listings.propertyType), "condo apt")
         )

@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-unused-vars */
-
 import React, { useState, useCallback } from "react";
 import Select from "react-select";
 import debounce from "lodash.debounce";
@@ -19,6 +18,7 @@ const HarvastUserSelector: React.FC<HarvastUserSelectorProps> = ({
 }) => {
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<OptionType[]>([]);
+  const [selectedUser, setSelectedUser] = useState<OptionType | null>(null);
   const [loading, setLoading] = useState(false);
 
   const fetchUsers = useCallback(
@@ -52,9 +52,9 @@ const HarvastUserSelector: React.FC<HarvastUserSelectorProps> = ({
     fetchUsers(newValue);
   };
 
-  const handleSelectChange = (selectedUser: OptionType | null) => {
-    onUserSelect(selectedUser);
-    setQuery(selectedUser ? selectedUser.label : "");
+  const handleSelectChange = (selectedOption: OptionType | null) => {
+    setSelectedUser(selectedOption);
+    onUserSelect(selectedOption);
   };
 
   return (
@@ -64,6 +64,7 @@ const HarvastUserSelector: React.FC<HarvastUserSelectorProps> = ({
         <Select
           inputValue={query}
           onInputChange={handleInputChange}
+          value={selectedUser}
           options={users}
           onChange={handleSelectChange}
           placeholder="Enter user name"
