@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -19,21 +18,21 @@ const PaymentForm = () => {
 
   useEffect(() => {
     const createPaymentIntent = async () => {
-      // try {
-      //   const response = await fetch("/api/create-payment-intent", {
-      //     method: "POST",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //     },
-      //     body: JSON.stringify({
-      //       amount: parseInt(subtotal.toString(), 10),
-      //     }),
-      //   });
-      //   const clientSecret = await response.json();
-      //   setClientSecret(clientSecret);
-      // } catch (error) {
-      //   console.log(error);
-      // }
+      try {
+        const response = await fetch("/api/create-payment-intent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            amount: parseInt(subtotal.toString(), 10),
+          }),
+        });
+        const clientSecret = await response.json();
+        setClientSecret(clientSecret);
+      } catch (error) {
+        console.log(error);
+      }
     };
 
     createPaymentIntent();
