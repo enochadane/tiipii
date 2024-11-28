@@ -60,7 +60,7 @@ class PropertyService {
       const updates = reverseMapPropertyData(address, details);
       return PropertyRepository.updateProperty(propertyId, updates);
     } catch (error) {
-      console.log("Error updating Properties: ", error);
+      console.log("Error updating Property: ", error);
       throw error;
     }
   }

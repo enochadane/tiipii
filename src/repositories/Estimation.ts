@@ -19,6 +19,23 @@ class EstimationRepository {
       .limit(limit)
       .offset(offset);
   }
+
+  static async getAllEstimationsByAPropertyId(propertyId: string) {
+    return db
+      .select()
+      .from(estimations)
+      .where(eq(estimations.propertyId, propertyId));
+  }
+
+  static async updateEstimation(
+    estimationId: string,
+    updates: Record<string, any>
+  ) {
+    return db
+      .update(estimations)
+      .set(updates)
+      .where(eq(estimations.id, estimationId));
+  }
 }
 
 export default EstimationRepository;
