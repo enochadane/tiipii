@@ -5,7 +5,7 @@ export const GET = async (req: NextRequest): Promise<NextResponse> => {
 
   if (!city) {
     return NextResponse.json(
-      { error: "City parameter is required" },
+      { error: "City parameter is required." },
       { status: 400 }
     );
   }
@@ -29,12 +29,12 @@ export const GET = async (req: NextRequest): Promise<NextResponse> => {
     }
 
     return NextResponse.json(
-      { error: "Error fetching neighborhoods" },
+      { error: "Error fetching neighborhoods." },
       { status: response.status }
     );
   } catch (error) {
     return NextResponse.json(
-      { error: "Failed to fetch neighborhoods" },
+      { error: "Failed to fetch neighborhoods." },
       { status: 500 }
     );
   }
