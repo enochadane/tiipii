@@ -6,19 +6,21 @@ interface OffMarketProviderProps {
 }
 
 const OffMarketContext = createContext<OffMarketContextProps>({
-  city: "",
-  neighborhoods: [],
+  region: "",
+  cities: [],
   subtotal: 0,
   selectedUser: { label: "", value: "" },
-  setCity: () => {},
-  setNeighborhoods: () => {},
+  setRegion: () => {},
+  setCities: () => {},
   setSelectedUser: () => {},
   setSubtotal: () => {},
 });
 
-export const OffMarketContextWrapper = ({ children }: OffMarketProviderProps) => {
-  const [city, setCity] = useState("");
-  const [neighborhoods, setNeighborhoods] = useState<string[]>([]);
+export const OffMarketContextWrapper = ({
+  children,
+}: OffMarketProviderProps) => {
+  const [region, setRegion] = useState("");
+  const [cities, setCities] = useState<string[]>([]);
   const [subtotal, setSubtotal] = useState(0);
   const [selectedUser, setSelectedUser] = useState<OptionType | null>({
     label: "",
@@ -28,12 +30,12 @@ export const OffMarketContextWrapper = ({ children }: OffMarketProviderProps) =>
   return (
     <OffMarketContext.Provider
       value={{
-        city,
-        neighborhoods,
+        region,
+        cities,
         subtotal,
         selectedUser,
-        setCity,
-        setNeighborhoods,
+        setRegion,
+        setCities,
         setSubtotal,
         setSelectedUser,
       }}
@@ -46,7 +48,9 @@ export const OffMarketContextWrapper = ({ children }: OffMarketProviderProps) =>
 export const useOffMarketContext = (): OffMarketContextProps => {
   const context = useContext(OffMarketContext);
   if (!context) {
-    throw new Error("useOffMarket must be used within a OffMarketContextWrapper");
+    throw new Error(
+      "useOffMarket must be used within a OffMarketContextWrapper"
+    );
   }
   return context;
 };
