@@ -12,84 +12,70 @@ import PaymentForm from "@/components/form/stripe/PaymentForm";
 
 const OffMarketListings = () => {
   const {
-    city,
-    setCity,
-    neighborhoods,
-    setNeighborhoods,
+    region,
+    setRegion,
+    cities,
+    setCities,
     subtotal,
     setSubtotal,
     selectedUser,
     setSelectedUser,
   } = useOffMarketContext();
   const [currentStep, setCurrentStep] = useState(0);
-  const [neighborhoodOptions, setNeighborhoodOptions] = useState<
+  const [cityOptions, setCityOptions] = useState<
     { value: string; label: string }[]
   >([]);
-  const [loadingNeighborhoods, setLoadingNeighborhoods] = useState(false);
+  const [loadingCities, setLoadingCities] = useState(false);
 
-  const fetchNeighborhoods = useCallback(
-    debounce(async (city: string) => {
-      if (!city) return;
+  const fetchCities = useCallback(
+    debounce(async (region: string) => {
+      if (!region) return;
 
-      setLoadingNeighborhoods(true);
+      setLoadingCities(true);
       try {
-        const response = await fetch(
-          `/api/neighborhoods/aggregates?city=${city}`
-        );
+        const response = await fetch(`/api/cities/aggregates?region=${region}`);
         const data = await response.json();
-        const neighborhoodsData = data.neighborhoods;
+        console.log(data, "data");
+        const citiesData = data.cities;
 
-        const options = Object.keys(neighborhoodsData).map((neighborhood) => ({
-          value: neighborhood,
-          label: `${neighborhood} (${neighborhoodsData[neighborhood]})`,
+        const options = Object.keys(citiesData).map((city) => ({
+          value: city,
+          label: `${city} (${citiesData[city].listingCount})`,
+          mlsNumbers: citiesData[city].mlsNumbers,
         }));
-        setNeighborhoodOptions(options);
-
-        const allSelectedNeighborhoods = options.map((option) => option.value);
-        setNeighborhoods(allSelectedNeighborhoods);
-
-        const total = options.reduce((sum, option) => {
-          const count = parseInt(
-            option.label.match(/\((\d+)\)/)?.[1] || "0",
-            10
-          );
-          return sum + count * 25;
-        }, 0);
-        setSubtotal(total);
+        setCityOptions(options);
       } catch (error) {
-        console.error("Error fetching neighborhoods:", error);
+        console.error("Error fetching cities:", error);
       } finally {
-        setLoadingNeighborhoods(false);
+        setLoadingCities(false);
       }
     }, 500),
     []
   );
 
-  const handleCityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newCity = e.target.value;
-    setCity(newCity);
-    if (!newCity) {
-      setNeighborhoods([]);
-      setNeighborhoodOptions([]);
+  const handleRegionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newRegion = e.target.value;
+    setRegion(newRegion);
+    if (!newRegion) {
+      setCities([]);
+      setCityOptions([]);
       setSubtotal(0);
     }
 
-    fetchNeighborhoods(newCity);
+    fetchCities(newRegion);
   };
 
   const handleMultiSelectChange = (selectedOptions: MultiValue<OptionType>) => {
     const selectedValues = selectedOptions.map((option) => option.value);
-    setNeighborhoods(selectedValues);
+    setCities(selectedValues);
 
     const total = selectedOptions.reduce((sum, option) => {
-      const neighborhood = neighborhoodOptions.find(
-        (n) => n.value === option.value
-      );
-      const neighborhoodCount = parseInt(
-        neighborhood?.label.match(/\((\d+)\)/)?.[1] || "0",
+      const city = cityOptions.find((n) => n.value === option.value);
+      const cityCount = parseInt(
+        city?.label.match(/\((\d+)\)/)?.[1] || "0",
         10
       );
-      return sum + neighborhoodCount * 25;
+      return sum + cityCount * 25;
     }, 0);
 
     setSubtotal(total);
@@ -110,12 +96,12 @@ const OffMarketListings = () => {
           <div className="w-full">
             <div className="w-1/2">
               <label>
-                City:
+                Region:
                 <input
                   type="text"
-                  value={city}
-                  onChange={handleCityChange}
-                  placeholder="Enter city"
+                  value={region}
+                  onChange={handleRegionChange}
+                  placeholder="Enter region"
                   className="p-1 w-full border border-gray-300 rounded-md shadow-sm"
                 />
               </label>
@@ -123,15 +109,15 @@ const OffMarketListings = () => {
 
             <div className="w-1/2 pt-3">
               <label>
-                Neighborhoods:
-                {loadingNeighborhoods ? (
-                  <p>Loading neighborhoods...</p>
+                Cities:
+                {loadingCities ? (
+                  <p>Loading cities...</p>
                 ) : (
                   <Select
                     isMulti
-                    options={neighborhoodOptions}
-                    value={neighborhoodOptions.filter((option) =>
-                      neighborhoods.includes(option.value)
+                    options={cityOptions}
+                    value={cityOptions.filter((option) =>
+                      cities.includes(option.value)
                     )}
                     onChange={handleMultiSelectChange}
                   />
