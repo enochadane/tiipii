@@ -35,7 +35,7 @@ const OffMarketListings = () => {
       try {
         const response = await fetch(`/api/cities/aggregates?region=${region}`);
         const data = await response.json();
-        console.log(data, "data");
+
         const citiesData = data.cities;
 
         const options = Object.keys(citiesData).map((city) => ({

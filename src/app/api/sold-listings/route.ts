@@ -51,9 +51,6 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    console.log(response, "response");
-    console.log(await response.json(), "awaited res");
-
     const data = await response.json();
 
     return NextResponse.json(data, { status: 200 });
