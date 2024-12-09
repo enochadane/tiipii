@@ -39,6 +39,7 @@ const HarvastUserSelector: React.FC<HarvastUserSelectorProps> = ({
           }) => ({
             value: user.uuid,
             label: `${user.firstName} ${user.lastName} (${user.email})`,
+            email: user.email,
           })
         );
 

@@ -4,6 +4,7 @@ export interface OptionType {
   value: string;
   label: string;
   mlsNumbers?: string[];
+  email?: string;
 }
 
 export interface OffMarketContextProps {

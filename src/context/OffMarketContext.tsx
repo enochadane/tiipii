@@ -9,7 +9,7 @@ const OffMarketContext = createContext<OffMarketContextProps>({
   region: "",
   cities: [],
   subtotal: 0,
-  selectedUser: { label: "", value: "" },
+  selectedUser: { label: "", value: "", email: "" },
   setRegion: () => {},
   setCities: () => {},
   setSelectedUser: () => {},
