@@ -205,6 +205,8 @@ export const listings = pgTable(
       numBedroomsIdx: index("num_bedrooms_idx").on(table.numBedrooms),
       numBathroomsIdx: index("num_bathrooms_idx").on(table.numBathrooms),
       yearBuiltIdx: index("year_built_idx").on(table.yearBuilt),
+      latitudeIdx: index("latitude_idx").on(table.latitude),
+      longitudeIdx: index("longitude_idx").on(table.longitude),
       latitudeLongitudeIdx: index("latitude_longitude_idx").on(
         table.latitude,
         table.longitude
