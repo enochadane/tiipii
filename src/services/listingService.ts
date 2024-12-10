@@ -1,15 +1,39 @@
 import ListingRepository from "@/repositories/Listing";
-import transformResponse from "@/utils/transformCityResponse";
+import {
+  transformCityResponse,
+  transformNeighborhoodResponse,
+} from "@/utils/transformLocationResponse";
 
 class ListingService {
   static async getCityAggregates(region: string) {
-    if (!region) {
-      throw new Error("Region name is required.");
+    try {
+      if (!region) {
+        throw new Error("Region name is required.");
+      }
+
+      const citydData = await ListingRepository.getCityAggregates(region);
+
+      return transformCityResponse(citydData);
+    } catch (error) {
+      console.log("Error fetching region aggregates.", error);
+      throw error;
     }
+  }
 
-    const citydData = await ListingRepository.getCityAggregates(region);
+  static async getNeighborhoodAggregates(city: string) {
+    try {
+      if (!city) {
+        throw new Error("City name is required.");
+      }
 
-    return transformResponse(citydData);
+      const neighborhoodData =
+        await ListingRepository.getNeighborhoodAggregates(city);
+
+      return transformNeighborhoodResponse(neighborhoodData);
+    } catch (error) {
+      console.log("Error fetching neighborhood aggregates.", error);
+      throw error;
+    }
   }
 }
 

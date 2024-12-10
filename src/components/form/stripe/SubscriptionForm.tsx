@@ -1,10 +1,10 @@
-import { useOffMarketContext } from "@/context/OffMarketContext";
+import { useOffMarketSearchContext } from "@/context/OffMarketSearchContext";
 import React, { useState } from "react";
 import Cards from "react-credit-cards-2";
 import "react-credit-cards-2/dist/es/styles-compiled.css";
 
 const SubscriptionForm = () => {
-  const { region, cities, subtotal, selectedUser } = useOffMarketContext();
+  const { options, subtotal, selectedUser } = useOffMarketSearchContext();
   const [cardInfo, setCardInfo] = useState({
     number: "",
     exp_date: "",
@@ -34,7 +34,7 @@ const SubscriptionForm = () => {
         },
         body: JSON.stringify({
           email: selectedUser?.email,
-          cities,
+          options,
           price: subtotal,
           cardInfo,
         }),

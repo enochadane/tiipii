@@ -1,6 +1,6 @@
 "use client";
 
-import { OffMarketContextWrapper } from "@/context/OffMarketContext";
+import { OffMarketContextSearchWrapper } from "@/context/OffMarketSearchContext";
 import React from "react";
 
 export default function OffMarketLayout({
@@ -10,7 +10,7 @@ export default function OffMarketLayout({
 }>) {
   return (
     <div>
-      <OffMarketContextWrapper>{children}</OffMarketContextWrapper>
+      <OffMarketContextSearchWrapper>{children}</OffMarketContextSearchWrapper>
     </div>
   );
 }
