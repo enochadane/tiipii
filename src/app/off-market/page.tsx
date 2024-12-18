@@ -1,14 +1,18 @@
 "use client";
 
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import Select, { MultiValue } from "react-select";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 import PriceSummary from "@/components/offMarket/PriceSummary";
 import HarvastUserSelector from "@/components/offMarket/HarvastUserSelector";
 import debounce from "lodash.debounce";
 import { OptionType } from "@/types/offMarket";
 import { useOffMarketSearchContext } from "@/context/OffMarketSearchContext";
 import SubscriptionForm from "@/components/form/stripe/SubscriptionForm";
+import ContinueButton from "@/components/form/ContinueButton";
 
 const OffMarketListings = () => {
   const {
@@ -17,6 +21,7 @@ const OffMarketListings = () => {
     options,
     loading,
     subtotal,
+    selectedUser,
     setQuery,
     setSearchType,
     setOptions,
@@ -24,6 +29,11 @@ const OffMarketListings = () => {
     setSelectedUser,
     setSubtotal,
   } = useOffMarketSearchContext();
+  const [error, setError] = useState("");
+  const [listingsCountPaidFor, setListingsCountPaidFor] = useState(0);
+  const [selectedOptions, setSelectedOptions] = useState<
+    MultiValue<OptionType>
+  >([]);
 
   const fetchOptions = useCallback(
     debounce(async (query: string, type: "region" | "city") => {
@@ -60,6 +70,20 @@ const OffMarketListings = () => {
     []
   );
 
+  const resetForm = () => {
+    setQuery("");
+    setOptions([]);
+    setSelectedOptions([]);
+    setSubtotal(0);
+    setListingsCountPaidFor(0);
+    setSelectedUser(null);
+  };
+
+  const handleSearchTypeChange = (newSearchType: "region" | "city") => {
+    setSearchType(newSearchType);
+    resetForm();
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setQuery(value);
@@ -72,8 +96,9 @@ const OffMarketListings = () => {
     fetchOptions(value, searchType);
   };
 
-  const handleMultiSelectChange = (selectedOptions: MultiValue<OptionType>) => {
-    const total = selectedOptions.reduce((sum, option) => {
+  const handleMultiSelectChange = (selected: MultiValue<OptionType>) => {
+    setSelectedOptions(selected); // Update state
+    const total = selected.reduce((sum, option) => {
       const listingCount = parseInt(
         option?.label.match(/\((\d+)\)/)?.[1] || "0",
         10
@@ -81,6 +106,15 @@ const OffMarketListings = () => {
       return sum + listingCount * 25;
     }, 0);
 
+    const listingCountTotal = selected.reduce((count, option) => {
+      const listingCount = parseInt(
+        option?.label.match(/\((\d+)\)/)?.[1] || "0",
+        10
+      );
+      return count + listingCount;
+    }, 0);
+
+    setListingsCountPaidFor(listingCountTotal);
     setSubtotal(total);
   };
 
@@ -88,8 +122,43 @@ const OffMarketListings = () => {
     setSelectedUser(user);
   };
 
+  const handleSubmit = async () => {
+    try {
+      const res = await fetch("/api/off-market", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          harvastUserId: selectedUser?.value,
+          searchType,
+          query,
+          listingsCountPaidFor,
+          price: subtotal,
+          options,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        console.log("sent to api");
+        toast.success("Off Market data successfully saved!");
+      } else {
+        console.log("errorrrrrr");
+        setError(data.error);
+      }
+    } catch (e) {
+      setError("An error occurred. Please try again.");
+      toast.error(error || "An unexpected error occurred.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto p-4 mt-20">
+      <ToastContainer />
       <h1 className="text-2xl font-semibold mb-4">Off-Market Listings</h1>
 
       <div className="flex flex-col gap-4">
@@ -100,7 +169,9 @@ const OffMarketListings = () => {
           <select
             id="searchType"
             value={searchType}
-            onChange={(e) => setSearchType(e.target.value as "region" | "city")}
+            onChange={(e) =>
+              handleSearchTypeChange(e.target.value as "region" | "city")
+            }
             className="p-2 border rounded-md w-full"
           >
             <option value="region">Region</option>
@@ -132,12 +203,17 @@ const OffMarketListings = () => {
             <Select
               isMulti
               options={options}
+              value={selectedOptions}
               onChange={handleMultiSelectChange}
             />
           )}
         </div>
         <HarvastUserSelector onUserSelect={handleUserSelect} />
         <PriceSummary subtotal={subtotal} />
+
+        <div className="w-1/2">
+          <ContinueButton text="Save" onClick={handleSubmit} />
+        </div>
       </div>
 
       <div className="text-center mt-10">
