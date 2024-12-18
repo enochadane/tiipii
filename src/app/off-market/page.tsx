@@ -103,19 +103,16 @@ const OffMarketListings = () => {
         option?.label.match(/\((\d+)\)/)?.[1] || "0",
         10
       );
-      return sum + listingCount * 25;
+      return sum + listingCount;
     }, 0);
 
-    const listingCountTotal = selected.reduce((count, option) => {
-      const listingCount = parseInt(
-        option?.label.match(/\((\d+)\)/)?.[1] || "0",
-        10
-      );
-      return count + listingCount;
-    }, 0);
+    const listingCountTotal = total;
+
+    // New calculation logic
+    const calculatedPrice = Math.ceil((listingCountTotal * 11) / 50) * 50 - 1;
 
     setListingsCountPaidFor(listingCountTotal);
-    setSubtotal(total);
+    setSubtotal(calculatedPrice);
   };
 
   const handleUserSelect = (user: OptionType | null) => {
