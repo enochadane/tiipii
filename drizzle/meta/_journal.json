@@ -43,6 +43,13 @@
       "when": 1733317409641,
       "tag": "0005_lonely_clea",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1734529221871,
+      "tag": "0006_curved_scream",
+      "breakpoints": true
     }
   ]
 }
