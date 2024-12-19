@@ -216,3 +216,16 @@ export interface IListingsContextProps {
   paginationData: IPaginationData;
   setPaginationData: Dispatch<SetStateAction<IPaginationData>>;
 }
+
+export interface ListingQueryParams {
+  mlsNumbers?: string[];
+  lastStatus?: string | null;
+  status?: string | null;
+  type?: string | null;
+  minUpdatedOn?: string | null;
+  maxUpdatedOn?: string | null;
+  sortField: string;
+  sortOrder: "asc" | "desc";
+  pageNumber: number;
+  pageSize: number;
+}

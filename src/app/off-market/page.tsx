@@ -108,7 +108,6 @@ const OffMarketListings = () => {
 
     const listingCountTotal = total;
 
-    // New calculation logic
     const calculatedPrice = Math.ceil((listingCountTotal * 11) / 50) * 50 - 1;
 
     setListingsCountPaidFor(listingCountTotal);

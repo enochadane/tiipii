@@ -1,0 +1,1 @@
+ALTER TABLE "off_market_sales" RENAME COLUMN "region" TO "area";

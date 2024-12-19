@@ -10,7 +10,7 @@ import {
 export const offMarketSales = pgTable("off_market_sales", {
   id: uuid("id").defaultRandom().primaryKey(),
   harvastUserId: uuid("harvast_user_id").notNull(),
-  region: varchar("region", { length: 255 }),
+  area: varchar("area", { length: 255 }),
   city: varchar("city", { length: 255 }),
   price: integer("price").notNull(),
   options: jsonb("options").notNull(),

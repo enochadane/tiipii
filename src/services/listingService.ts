@@ -1,10 +1,46 @@
 import ListingRepository from "@/repositories/Listing";
+import { ListingQueryParams } from "@/types/listings";
 import {
   transformCityResponse,
   transformNeighborhoodResponse,
 } from "@/utils/transformLocationResponse";
 
 class ListingService {
+  static async getListings(params: ListingQueryParams) {
+    try {
+      const {
+        mlsNumbers,
+        lastStatus,
+        status,
+        type,
+        minUpdatedOn,
+        maxUpdatedOn,
+        sortField,
+        sortOrder,
+        pageSize,
+        pageNumber,
+      } = params;
+
+      const listings = await ListingRepository.getListings({
+        mlsNumbers,
+        lastStatus,
+        status,
+        type,
+        minUpdatedOn,
+        maxUpdatedOn,
+        sortField,
+        sortOrder,
+        pageSize,
+        pageNumber,
+      });
+
+      return listings;
+    } catch (error) {
+      console.log("Error fetching listings.", error);
+      throw error;
+    }
+  }
+
   static async getCityAggregates(region: string) {
     try {
       if (!region) {
