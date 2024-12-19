@@ -21,7 +21,7 @@ class ListingService {
         pageNumber,
       } = params;
 
-      const listings = await ListingRepository.getListings({
+      const { data, count } = await ListingRepository.getListings({
         mlsNumbers,
         lastStatus,
         status,
@@ -34,7 +34,7 @@ class ListingService {
         pageNumber,
       });
 
-      return listings;
+      return { totalCount: count, listings: data };
     } catch (error) {
       console.log("Error fetching listings.", error);
       throw error;

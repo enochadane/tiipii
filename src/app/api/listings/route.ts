@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   const authHeader = headerList.get("Authorization");
 
   try {
-    // await verifyAuthToken(authHeader);
+    await verifyAuthToken(authHeader);
 
     const { searchParams } = new URL(request.url);
 
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     const pageSize = parseInt(searchParams.get("pageSize") || "10", 10);
     const pageNumber = parseInt(searchParams.get("pageNumber") || "1", 10);
 
-    const data = await ListingService.getListings({
+    const { totalCount, listings } = await ListingService.getListings({
       mlsNumbers,
       lastStatus,
       status,
@@ -43,7 +43,17 @@ export async function GET(request: NextRequest) {
       pageNumber,
     });
 
-    return NextResponse.json(data, { status: 200 });
+    return NextResponse.json(
+      {
+        meta: {
+          pageNumber,
+          pageSize,
+          totalCount,
+        },
+        listings,
+      },
+      { status: 200 }
+    );
   } catch (error) {
     if (error instanceof AuthorizationError) {
       return NextResponse.json({ error: error.message }, { status: 401 });
