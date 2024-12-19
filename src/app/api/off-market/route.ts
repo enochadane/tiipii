@@ -12,11 +12,11 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     options,
   } = await request.json();
 
-  let region;
+  let area;
   let city;
 
   if (searchType === "region") {
-    region = query;
+    area = query;
   } else if (searchType === "city") {
     city = query;
   }
@@ -26,7 +26,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   try {
     await OffMarketSaleService.createOffMarketSales({
       harvastUserId,
-      region,
+      area,
       city,
       listingsCountPaidFor,
       price,
