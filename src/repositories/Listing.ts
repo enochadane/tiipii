@@ -69,19 +69,27 @@ class ListingRepository {
       conditions.push(lte(listings.updatedAt, parsedDate));
     }
 
-    const query = db
-      .select({
-        mlsNumber: listings.mlsNumber,
-        createdAt: listings.createdAt,
-        updatedAt: listings.updatedAt,
-      })
+    const res = db
+      .select()
       .from(listings)
       .where(conditions.length > 0 ? and(...conditions) : sql`TRUE`)
       .orderBy(orderDirection(sortingField))
       .limit(pageSize)
       .offset(offset);
 
-    return query;
+    const count = db
+      .select({
+        count: sql`COUNT(*)`.as("count"),
+      })
+      .from(listings)
+      .where(conditions.length > 0 ? and(...conditions) : sql`TRUE`);
+
+    const [data, countRes] = await Promise.all([res, count]);
+
+    return {
+      data,
+      count: parseInt(countRes[0].count as string, 10),
+    };
   }
 
   static async getCityAggregates(region: string) {
