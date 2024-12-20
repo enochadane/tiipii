@@ -36,9 +36,12 @@ const HarvastUserSelector: React.FC<HarvastUserSelectorProps> = ({
             lastName: string;
             uuid: string;
             email: string;
+            phone: string;
           }) => ({
             value: user.uuid,
-            label: `${user.firstName} ${user.lastName} (${user.email})`,
+            label: `${user.firstName} ${user.lastName} (${
+              user.email || user.phone
+            })`,
             email: user.email,
           })
         );

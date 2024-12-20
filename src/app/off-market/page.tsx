@@ -13,6 +13,7 @@ import { OptionType } from "@/types/offMarket";
 import { useOffMarketSearchContext } from "@/context/OffMarketSearchContext";
 import SubscriptionForm from "@/components/form/stripe/SubscriptionForm";
 import ContinueButton from "@/components/form/ContinueButton";
+import { BeatLoader } from "react-spinners";
 
 const OffMarketListings = () => {
   const {
@@ -34,6 +35,7 @@ const OffMarketListings = () => {
   const [selectedOptions, setSelectedOptions] = useState<
     MultiValue<OptionType>
   >([]);
+  const [submitLoading, setSubmitLoading] = useState(false);
 
   const fetchOptions = useCallback(
     debounce(async (query: string, type: "region" | "city") => {
@@ -119,6 +121,7 @@ const OffMarketListings = () => {
   };
 
   const handleSubmit = async () => {
+    setSubmitLoading(true);
     try {
       const res = await fetch("/api/off-market", {
         method: "POST",
@@ -138,10 +141,9 @@ const OffMarketListings = () => {
       const data = await res.json();
 
       if (res.ok) {
-        console.log("sent to api");
         toast.success("Off Market data successfully saved!");
       } else {
-        console.log("errorrrrrr");
+        console.log("Error occured.");
         setError(data.error);
       }
     } catch (e) {
@@ -149,6 +151,7 @@ const OffMarketListings = () => {
       toast.error(error || "An unexpected error occurred.");
     } finally {
       setLoading(false);
+      setSubmitLoading(false);
     }
   };
 
@@ -207,8 +210,12 @@ const OffMarketListings = () => {
         <HarvastUserSelector onUserSelect={handleUserSelect} />
         <PriceSummary subtotal={subtotal} />
 
-        <div className="w-1/2">
-          <ContinueButton text="Save" onClick={handleSubmit} />
+        <div className="flex justify-center w-1/2 mt-8">
+          {submitLoading ? (
+            <BeatLoader color="#000111" />
+          ) : (
+            <ContinueButton text="Save" onClick={handleSubmit} />
+          )}
         </div>
       </div>
 
