@@ -33,7 +33,7 @@ class ListingRepository {
     const offset = (pageNumber - 1) * pageSize;
     const orderDirection = sortOrder === "desc" ? desc : asc;
     let sortingField = listings.updatedAt;
-    if (sortField === "updatedAt") {
+    if (sortField === "updatedOn") {
       sortingField = listings.updatedAt;
     }
 
