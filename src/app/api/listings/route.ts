@@ -1,16 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { verifyAuthToken } from "@/services/authService";
-import { AuthorizationError } from "@/utils/errors";
 import ListingService from "@/services/listingService";
 
 export async function GET(request: NextRequest) {
-  const headerList = headers();
-  const authHeader = headerList.get("Authorization");
-
   try {
-    await verifyAuthToken(authHeader);
-
     const { searchParams } = new URL(request.url);
 
     const mlsNumbersParam = searchParams.get("mlsNumbers");
@@ -55,10 +47,6 @@ export async function GET(request: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    if (error instanceof AuthorizationError) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
-    }
-
     console.error("Internal Server Error:", error);
     return NextResponse.json(
       { error: "Error fetching data." },
