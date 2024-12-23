@@ -10,13 +10,16 @@ import {
   desc,
   gte,
   lte,
+  count,
 } from "drizzle-orm";
 import { db } from "@/db";
 import { listings, lower } from "@/db/schemas/listings";
 import { ListingQueryParams } from "@/types/listings";
+import { logTotalTime } from "@/utils/timeLogs";
 
 class ListingRepository {
   static async getListings(params: ListingQueryParams) {
+    const startTime = Date.now();
     const {
       mlsNumbers = [],
       lastStatus,
@@ -69,7 +72,8 @@ class ListingRepository {
       conditions.push(lte(listings.updatedAt, parsedDate));
     }
 
-    const res = db
+    const getStartTime = Date.now();
+    const data = await db
       .select()
       .from(listings)
       .where(conditions.length > 0 ? and(...conditions) : sql`TRUE`)
@@ -77,19 +81,29 @@ class ListingRepository {
       .limit(pageSize)
       .offset(offset);
 
-    const count = db
-      .select({
-        count: sql`COUNT(*)`.as("count"),
-      })
-      .from(listings)
-      .where(conditions.length > 0 ? and(...conditions) : sql`TRUE`);
+    logTotalTime(getStartTime, "Get listings");
 
-    const [data, countRes] = await Promise.all([res, count]);
+    const { totalCount } = await ListingRepository.getListingCount(conditions);
 
+    logTotalTime(startTime, "All Query");
     return {
       data,
-      count: parseInt(countRes[0].count as string, 10),
+      count: totalCount,
     };
+  }
+
+  static async getListingCount(conditions: any) {
+    const startTime = Date.now();
+    const [{ totalCount }] = await db
+      .select({
+        totalCount: count(),
+      })
+      .from(listings)
+      .where(and(...conditions));
+
+    logTotalTime(startTime, "Get count");
+
+    return { totalCount };
   }
 
   static async getCityAggregates(region: string) {

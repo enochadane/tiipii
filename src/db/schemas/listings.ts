@@ -205,11 +205,31 @@ export const listings = pgTable(
       numBedroomsIdx: index("num_bedrooms_idx").on(table.numBedrooms),
       numBathroomsIdx: index("num_bathrooms_idx").on(table.numBathrooms),
       yearBuiltIdx: index("year_built_idx").on(table.yearBuilt),
-      latitudeIdx: index("latitude_idx").on(table.latitude),
-      longitudeIdx: index("longitude_idx").on(table.longitude),
-      latitudeLongitudeIdx: index("latitude_longitude_idx").on(
-        table.latitude,
-        table.longitude
+      lowerLastStatusIdx: index("lower_last_status_idx").on(
+        sql`LOWER(${table.lastStatus})`
+      ),
+      lowerTypeIdx: index("lower_type_idx").on(sql`LOWER(${table.type})`),
+      lowerCityIdx: index("lower_city_idx").on(sql`LOWER(${table.city})`),
+      lowerAreaIdx: index("lower_area_idx").on(sql`LOWER(${table.area})`),
+      lowerNeighborhoodIdx: index("lower_neighborhood_idx").on(
+        sql`LOWER(${table.neighborhood})`
+      ),
+      lowerPropertyTypeIdx: index("lower_property_type_idx").on(
+        sql`LOWER(${table.propertyType})`
+      ),
+      activeListingNullIdx: index("active_listing_null_idx")
+        .on(table.activeListingId)
+        .where(sql`${table.activeListingId} IS NULL`),
+      createdAtIdx: index("created_at_idx").on(table.createdAt),
+      updatedAtIdx: index("updated_at_idx").on(table.updatedAt),
+      normalizedStreetNumberIdx: index("normalized_street_number_idx").on(
+        sql`LOWER(TRIM(${table.streetNumber}))`
+      ),
+      normalizedZipIdx: index("normalized_zip_idx").on(
+        sql`LOWER(TRIM(${table.zip}))`
+      ),
+      normalizedUnitNumberIdx: index("normalized_unit_number_idx").on(
+        sql`LOWER(TRIM(${table.unitNumber}))`
       ),
     };
   }

@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
           pageNumber,
           pageSize,
           totalCount,
+          totalPages: Math.ceil(totalCount / pageSize),
         },
         listings,
       },
