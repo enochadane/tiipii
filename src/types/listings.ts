@@ -222,10 +222,9 @@ export interface ListingQueryParams {
   lastStatus?: string | null;
   status?: string | null;
   type?: string | null;
-  minUpdatedOn?: string | null;
-  maxUpdatedOn?: string | null;
-  sortField: string;
+  minUpdatedAt?: string | null;
+  maxUpdatedAt?: string | null;
   sortOrder: "asc" | "desc";
-  pageNumber: number;
   pageSize: number;
+  cursor?: string | null;
 }

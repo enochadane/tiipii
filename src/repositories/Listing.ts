@@ -11,6 +11,8 @@ import {
   gte,
   lte,
   count,
+  lt,
+  gt,
 } from "drizzle-orm";
 import { db } from "@/db";
 import { listings, lower } from "@/db/schemas/listings";
@@ -25,20 +27,15 @@ class ListingRepository {
       lastStatus,
       status,
       type,
-      minUpdatedOn,
-      maxUpdatedOn,
-      sortField,
+      minUpdatedAt,
+      maxUpdatedAt,
       sortOrder,
       pageSize,
-      pageNumber,
+      cursor,
     } = params;
 
-    const offset = (pageNumber - 1) * pageSize;
     const orderDirection = sortOrder === "desc" ? desc : asc;
     let sortingField = listings.updatedAt;
-    if (sortField === "updatedOn") {
-      sortingField = listings.updatedAt;
-    }
 
     const conditions = [];
 
@@ -55,40 +52,61 @@ class ListingRepository {
     if (type) {
       conditions.push(eq(lower(listings.type), type.toLowerCase()));
     }
-    if (minUpdatedOn) {
-      const formattedDate = minUpdatedOn.replace(" ", "T") + "Z";
-      const parsedDate = new Date(formattedDate);
-      if (isNaN(parsedDate.getTime())) {
-        throw new Error("Invalid minUpdatedOn date format.");
-      }
-      conditions.push(gte(listings.updatedAt, parsedDate));
+    if (minUpdatedAt) {
+      const formattedDate = minUpdatedAt.replace(" ", "T") + "Z";
+      conditions.push(gte(listings.updatedAt, new Date(formattedDate)));
     }
-    if (maxUpdatedOn) {
-      const formattedDate = maxUpdatedOn.replace(" ", "T") + "Z";
-      const parsedDate = new Date(formattedDate);
-      if (isNaN(parsedDate.getTime())) {
-        throw new Error("Invalid maxUpdatedOn date format.");
-      }
-      conditions.push(lte(listings.updatedAt, parsedDate));
+    if (maxUpdatedAt) {
+      const formattedDate = maxUpdatedAt.replace(" ", "T") + "Z";
+      conditions.push(lte(listings.updatedAt, new Date(formattedDate)));
     }
 
-    const getStartTime = Date.now();
+    if (cursor) {
+      const [cursorUpdatedAt, cursorId] = cursor.split("|");
+      const cursorDate = new Date(cursorUpdatedAt);
+
+      conditions.push(
+        sortOrder === "desc"
+          ? and(
+              or(
+                lt(listings.updatedAt, cursorDate),
+                and(
+                  eq(listings.updatedAt, cursorDate),
+                  lt(listings.id, parseInt(cursorId, 10))
+                )
+              )
+            )
+          : and(
+              or(
+                eq(listings.updatedAt, cursorDate),
+                gt(listings.updatedAt, cursorDate)
+              ),
+              or(
+                eq(listings.updatedAt, cursorDate),
+                gt(listings.id, parseInt(cursorId, 10))
+              )
+            )
+      );
+    }
+
     const data = await db
       .select()
       .from(listings)
-      .where(conditions.length > 0 ? and(...conditions) : sql`TRUE`)
-      .orderBy(orderDirection(sortingField))
-      .limit(pageSize)
-      .offset(offset);
+      .where(and(...conditions))
+      .orderBy(orderDirection(sortingField), orderDirection(listings.id))
+      .limit(pageSize);
 
-    logTotalTime(getStartTime, "Get listings");
+    logTotalTime(startTime, "Get listings");
 
-    const { totalCount } = await ListingRepository.getListingCount(conditions);
+    const nextCursor = data.length
+      ? `${new Date(data[data.length - 1].updatedAt!).toISOString()}|${
+          data[data.length - 1].id
+        }`
+      : null;
 
-    logTotalTime(startTime, "All Query");
     return {
       data,
-      count: totalCount,
+      nextCursor,
     };
   }
 

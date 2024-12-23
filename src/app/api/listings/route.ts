@@ -13,35 +13,32 @@ export async function GET(request: NextRequest) {
     const lastStatus = searchParams.get("lastStatus");
     const status = searchParams.get("status");
     const type = searchParams.get("type");
-    const minUpdatedOn = searchParams.get("minUpdatedOn");
-    const maxUpdatedOn = searchParams.get("maxUpdatedOn");
-    const sortField = searchParams.get("sortField") || "updatedAt";
+    const minUpdatedAt = searchParams.get("minUpdatedAt");
+    const maxUpdatedAt = searchParams.get("maxUpdatedAt");
     const sortOrder =
-      searchParams.get("sortOrder")?.toLowerCase() === "asc" ? "asc" : "desc";
+      searchParams.get("sortOrder")?.toLowerCase() === "desc" ? "desc" : "asc";
 
     const pageSize = parseInt(searchParams.get("pageSize") || "10", 10);
-    const pageNumber = parseInt(searchParams.get("pageNumber") || "1", 10);
+    const cursor = searchParams.get("cursor");
 
-    const { totalCount, listings } = await ListingService.getListings({
+    const { nextCursor, listings } = await ListingService.getListings({
       mlsNumbers,
       lastStatus,
       status,
       type,
-      minUpdatedOn,
-      maxUpdatedOn,
-      sortField,
+      minUpdatedAt,
+      maxUpdatedAt,
       sortOrder,
       pageSize,
-      pageNumber,
+      cursor,
     });
 
     return NextResponse.json(
       {
         meta: {
-          pageNumber,
+          nextCursor,
           pageSize,
-          totalCount,
-          totalPages: Math.ceil(totalCount / pageSize),
+          hasMore: listings.length === pageSize,
         },
         listings,
       },
