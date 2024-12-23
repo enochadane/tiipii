@@ -13,28 +13,26 @@ class ListingService {
         lastStatus,
         status,
         type,
-        minUpdatedOn,
-        maxUpdatedOn,
-        sortField,
+        minUpdatedAt,
+        maxUpdatedAt,
         sortOrder,
         pageSize,
-        pageNumber,
+        cursor,
       } = params;
 
-      const { data, count } = await ListingRepository.getListings({
+      const { data, nextCursor } = await ListingRepository.getListings({
         mlsNumbers,
         lastStatus,
         status,
         type,
-        minUpdatedOn,
-        maxUpdatedOn,
-        sortField,
+        minUpdatedAt,
+        maxUpdatedAt,
         sortOrder,
         pageSize,
-        pageNumber,
+        cursor,
       });
 
-      return { totalCount: count, listings: data };
+      return { nextCursor, listings: data };
     } catch (error) {
       console.log("Error fetching listings.", error);
       throw error;
