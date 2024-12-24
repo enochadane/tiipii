@@ -31,6 +31,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
       area,
       city,
       options: filteredOptions,
+      price,
     };
 
     const response = await fetch(harvastEndpoint, {
