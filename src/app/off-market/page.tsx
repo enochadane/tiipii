@@ -133,7 +133,7 @@ const OffMarketListings = () => {
           searchType,
           query,
           listingsCountPaidFor,
-          price: subtotal,
+          price: subtotal * 100,
           options,
         }),
       });
