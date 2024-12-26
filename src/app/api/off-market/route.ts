@@ -24,7 +24,7 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const filteredOptions = options.map((option: OptionType) => option.value);
 
   try {
-    const harvastEndpoint = `${process.env.NEXT_PUBLIC_HARVAST_API}/locations/off-market`;
+    const harvastEndpoint = `${process.env.NEXT_PUBLIC_HARVAST_API}/off-market/sales`;
 
     const payload = {
       harvastUserId,
