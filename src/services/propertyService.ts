@@ -64,6 +64,15 @@ class PropertyService {
       throw error;
     }
   }
+
+  static async deleteProperty(propertyId: string) {
+    try {
+      return PropertyRepository.deleteProperty(propertyId);
+    } catch (error) {
+      console.error("Error deleting property: ", error);
+      throw error;
+    }
+  }
 }
 
 export default PropertyService;

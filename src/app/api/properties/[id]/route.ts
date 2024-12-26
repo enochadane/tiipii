@@ -75,3 +75,39 @@ export const PUT = async (
     );
   }
 };
+
+export const DELETE = async (
+  request: NextRequest,
+  { params }: { params: { id: string } }
+): Promise<NextResponse> => {
+  const authHeader = request.headers.get("Authorization");
+  const propertyId = params.id;
+
+  try {
+    await verifyAuthToken(authHeader);
+
+    const [deletedProperty] = await PropertyService.deleteProperty(propertyId);
+
+    if (!deletedProperty) {
+      throw new NotFoundError("Property not found.");
+    }
+
+    return NextResponse.json(
+      { message: "Property and its estimations deleted successfully." },
+      { status: 200 }
+    );
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      return NextResponse.json({ error: error.message }, { status: 401 });
+    }
+    if (error instanceof NotFoundError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    console.error("Internal Server Error:", error);
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 }
+    );
+  }
+};
