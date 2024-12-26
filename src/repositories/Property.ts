@@ -61,6 +61,13 @@ class PropertyRepository {
       .set(updates)
       .where(eq(properties.id, propertyId));
   }
+
+  static async deleteProperty(propertyId: string) {
+    return db
+      .delete(properties)
+      .where(eq(properties.id, propertyId))
+      .returning();
+  }
 }
 
 export default PropertyRepository;
