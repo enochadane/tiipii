@@ -71,6 +71,13 @@
       "when": 1735220803667,
       "tag": "0009_bent_tusk",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1735545918950,
+      "tag": "0010_chunky_green_goblin",
+      "breakpoints": true
     }
   ]
 }

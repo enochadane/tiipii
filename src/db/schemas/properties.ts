@@ -35,6 +35,7 @@ export const properties = pgTable(
     yearBuilt: numeric("year_built"),
     swimmingPool: boolean("swimming_pool").default(false),
     ravineLot: boolean("ravine_lot").default(false),
+    estimatedAt: timestamp("estimated_at"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -42,6 +43,7 @@ export const properties = pgTable(
   },
   (table) => ({
     userIdIndex: index("user_id_idx").on(table.userId),
+    estimatedAt: index("estimated_at_idx").on(table.estimatedAt),
   })
 );
 
