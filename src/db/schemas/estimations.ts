@@ -23,6 +23,7 @@ export const estimations = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    changesFromLastMonth: numeric("changes_from_last_month"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

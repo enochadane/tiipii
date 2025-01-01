@@ -78,6 +78,13 @@
       "when": 1735545918950,
       "tag": "0010_chunky_green_goblin",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1735733260130,
+      "tag": "0011_giant_ezekiel",
+      "breakpoints": true
     }
   ]
 }
