@@ -76,12 +76,9 @@ class ListingRepository {
                 )
               )
             )
-          : and(
-              or(
-                eq(listings.updatedAt, cursorDate),
-                gt(listings.updatedAt, cursorDate)
-              ),
-              or(
+          : or(
+              gt(listings.updatedAt, cursorDate),
+              and(
                 eq(listings.updatedAt, cursorDate),
                 gt(listings.id, parseInt(cursorId, 10))
               )
