@@ -3,6 +3,7 @@ export interface HomeDetails {
     lat: number;
     lng: number;
     city: string;
+    area: string;
     streetName: string;
     streetNumber: string;
     streetSuffix: string;

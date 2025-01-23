@@ -10,6 +10,7 @@ const validateHomeDetails = (address: any, details: any) => {
     { name: "address.lat", value: address.lat },
     { name: "address.lng", value: address.lng },
     { name: "address.city", value: address.city },
+    { name: "address.area", value: address.area },
     { name: "details.sqft", value: details.sqft },
     { name: "details.propertyType", value: details.propertyType },
     { name: "details.style", value: details.style },
