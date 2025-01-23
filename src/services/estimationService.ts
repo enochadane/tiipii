@@ -196,9 +196,9 @@ class EstimationService {
         );
 
         return {
-          minPrice,
-          maxPrice,
-          averagePrice,
+          minPrice: Math.floor(minPrice || 0),
+          maxPrice: Math.floor(maxPrice || 0),
+          averagePrice: Math.floor(averagePrice || 0),
           listings: filteredListings,
           mlsNumbers,
         };

@@ -27,6 +27,7 @@ export function reverseMapPropertyData(address: any, details: any) {
     lat: address.lat,
     lng: address.lng,
     city: address.city,
+    area: address.area,
     zip: address.zip,
     fullAddress: address.fullAddress,
     sqft: details.sqft,
