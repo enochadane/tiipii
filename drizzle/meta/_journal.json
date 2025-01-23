@@ -85,6 +85,13 @@
       "when": 1735733260130,
       "tag": "0011_giant_ezekiel",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1737619573190,
+      "tag": "0012_long_rogue",
+      "breakpoints": true
     }
   ]
 }

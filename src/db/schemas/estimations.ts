@@ -5,6 +5,7 @@ import {
   timestamp,
   text,
   index,
+  integer,
   pgTable,
 } from "drizzle-orm/pg-core";
 import { properties } from "@/db/schemas/properties";
@@ -14,11 +15,13 @@ export const estimations = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     propertyId: uuid("property_id")
-      .references(() => properties.id, { onDelete: "cascade" })
+      .references(() => properties.id, {
+        onDelete: "cascade",
+      })
       .notNull(),
-    minPrice: numeric("min_price"),
-    maxPrice: numeric("max_price"),
-    averagePrice: numeric("average_price"),
+    minPrice: integer("min_price"),
+    maxPrice: integer("max_price"),
+    averagePrice: integer("average_price"),
     listings: text("listings")
       .array()
       .notNull()

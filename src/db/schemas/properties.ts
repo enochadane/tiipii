@@ -17,10 +17,13 @@ export const properties = pgTable(
   "properties",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: uuid("user_id").references(() => profiles.id),
+    userId: uuid("user_id").references(() => profiles.id, {
+      onDelete: "cascade",
+    }),
     lat: numeric("lat").notNull(),
     lng: numeric("lng").notNull(),
     city: varchar("city", { length: 255 }).notNull(),
+    area: varchar("area", { length: 255 }),
     fullAddress: text("full_address"),
     sqft: varchar("sqft", { length: 255 }).notNull(),
     propertyType: varchar("property_type", { length: 255 }).notNull(),

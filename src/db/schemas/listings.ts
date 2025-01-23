@@ -8,7 +8,6 @@ import {
   serial,
   index,
   text,
-  numeric,
   integer,
 } from "drizzle-orm/pg-core";
 
@@ -21,9 +20,9 @@ export const listings = pgTable(
     resource: varchar("resource", { length: 255 }),
     status: varchar("status", { length: 50 }),
     type: varchar("type", { length: 50 }),
-    listPrice: numeric("list_price", { precision: 12, scale: 2 }),
-    originalPrice: numeric("original_price", { precision: 12, scale: 2 }),
-    soldPrice: numeric("sold_price", { precision: 12, scale: 2 }),
+    listPrice: integer("list_price"),
+    originalPrice: integer("original_price"),
+    soldPrice: integer("sold_price"),
     listDate: timestamp("list_date"),
     soldDate: timestamp("sold_date"),
     lastStatus: varchar("last_status", { length: 50 }),
@@ -56,8 +55,8 @@ export const listings = pgTable(
     displayInternetEntireListing: boolean("display_internet_entire_listing"),
 
     // Property Details
-    numBathrooms: numeric("num_bathrooms", { precision: 12, scale: 2 }),
-    numBedrooms: numeric("num_bedrooms", { precision: 12, scale: 2 }),
+    numBathrooms: integer("num_bathrooms"),
+    numBedrooms: integer("num_bedrooms"),
     propertyType: varchar("property_type", { length: 255 }),
     sqft: varchar("sqft", { length: 50 }),
     style: varchar("style", { length: 255 }),
@@ -77,17 +76,11 @@ export const listings = pgTable(
     furnished: varchar("furnished", { length: 255 }),
     garage: varchar("garage", { length: 255 }),
     heating: varchar("heating", { length: 255 }),
-    numBathroomsPlus: numeric("num_bathrooms_plus", {
-      precision: 12,
-      scale: 2,
-    }),
-    numBedroomsPlus: numeric("num_bedrooms_plus", { precision: 12, scale: 2 }),
+    numBathroomsPlus: integer("num_bathrooms_plus"),
+    numBedroomsPlus: integer("num_bedrooms_plus"),
     numFireplaces: boolean("num_fireplaces"),
-    numParkingSpaces: numeric("num_parking_spaces", {
-      precision: 12,
-      scale: 2,
-    }),
-    numRoomsPlus: numeric("num_rooms_plus", { precision: 12, scale: 2 }),
+    numParkingSpaces: integer("num_parking_spaces"),
+    numRoomsPlus: integer("num_rooms_plus"),
     patio: varchar("patio", { length: 255 }),
     swimmingPool: varchar("swimming_pool", { length: 255 }),
     virtualTourUrl: varchar("virtual_tour_url", { length: 255 }),
@@ -138,13 +131,10 @@ export const listings = pgTable(
     ),
     handicappedEquipped: varchar("handicapped_equipped", { length: 255 }),
     laundryLevel: varchar("laundry_level", { length: 255 }),
-    numKitchens: numeric("num_kitchens", { precision: 12, scale: 2 }),
-    numKitchensPlus: numeric("num_kitchens_plus", { precision: 12, scale: 2 }),
+    numKitchens: integer("num_kitchens"),
+    numKitchensPlus: integer("num_kitchens_plus"),
     sqftRange: varchar("sqft_range", { length: 255 }),
-    numDrivewaySpaces: numeric("num_driveway_spaces", {
-      precision: 12,
-      scale: 2,
-    }),
+    numDrivewaySpaces: integer("num_driveway_spaces"),
     HOAFee: varchar("hoa_fee", { length: 255 }),
     HOAFee2: varchar("hoa_fee2", { length: 255 }),
     HOAFee3: varchar("hoa_fee3", { length: 255 }),
@@ -180,7 +170,7 @@ export const listings = pgTable(
     updatedAt: timestamp("updated_at")
       .defaultNow()
       .$onUpdateFn(() => new Date()),
-    harvastValue: numeric("harvast_value", { precision: 12, scale: 2 }),
+    harvastValue: integer("harvast_value"),
   },
   (table) => {
     return {
@@ -222,6 +212,7 @@ export const listings = pgTable(
         .where(sql`${table.activeListingId} IS NULL`),
       createdAtIdx: index("created_at_idx").on(table.createdAt),
       updatedAtIdx: index("updated_at_idx").on(table.updatedAt),
+      updatedAtIdIdx: index("updated_at_id_idx").on(table.updatedAt, table.id),
       normalizedStreetNumberIdx: index("normalized_street_number_idx").on(
         sql`LOWER(TRIM(${table.streetNumber}))`
       ),
@@ -231,6 +222,8 @@ export const listings = pgTable(
       normalizedUnitNumberIdx: index("normalized_unit_number_idx").on(
         sql`LOWER(TRIM(${table.unitNumber}))`
       ),
+      latitudeIdx: index("latitude_idx").on(table.latitude),
+      longitudeIdx: index("longitude_idx").on(table.longitude),
     };
   }
 );
