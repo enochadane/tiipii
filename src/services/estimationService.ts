@@ -120,7 +120,7 @@ class EstimationService {
   ) {
     const sqftRange = getSqftRange(Number(details.sqft));
     const minSoldDate = getSixMonthsAgo(maxSoldDate);
-    const radiusValues = [1, 2, 5, 10, 20, 50];
+    const radiusValues = [2];
 
     const propertyTypesArray = details.propertyType
       .split(",")
@@ -137,7 +137,7 @@ class EstimationService {
       minBedrooms: details.numBedrooms.toString(),
       minBaths: details.numBathrooms.toString(),
       style: details.style.toString(),
-      minBedroomsPlus: details.numBedroomsPlus.toString(),
+      // minBedroomsPlus: details.numBedroomsPlus.toString(),
       minSoldDate,
     };
 
