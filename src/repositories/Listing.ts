@@ -35,7 +35,7 @@ class ListingRepository {
     } = params;
 
     const orderDirection = sortOrder === "desc" ? desc : asc;
-    let sortingField = listings.updatedAt;
+    let sortingField = listings.createdAt;
 
     const conditions = [];
 
@@ -54,11 +54,11 @@ class ListingRepository {
     }
     if (minUpdatedAt) {
       const formattedDate = minUpdatedAt.replace(" ", "T") + "Z";
-      conditions.push(gte(listings.updatedAt, new Date(formattedDate)));
+      conditions.push(gte(listings.createdAt, new Date(formattedDate)));
     }
     if (maxUpdatedAt) {
       const formattedDate = maxUpdatedAt.replace(" ", "T") + "Z";
-      conditions.push(lte(listings.updatedAt, new Date(formattedDate)));
+      conditions.push(lte(listings.createdAt, new Date(formattedDate)));
     }
 
     if (cursor) {
@@ -69,17 +69,17 @@ class ListingRepository {
         sortOrder === "desc"
           ? and(
               or(
-                lt(listings.updatedAt, cursorDate),
+                lt(listings.createdAt, cursorDate),
                 and(
-                  eq(listings.updatedAt, cursorDate),
+                  eq(listings.createdAt, cursorDate),
                   lt(listings.id, parseInt(cursorId, 10))
                 )
               )
             )
           : or(
-              gt(listings.updatedAt, cursorDate),
+              gt(listings.createdAt, cursorDate),
               and(
-                eq(listings.updatedAt, cursorDate),
+                eq(listings.createdAt, cursorDate),
                 gt(listings.id, parseInt(cursorId, 10))
               )
             )
@@ -96,7 +96,7 @@ class ListingRepository {
     logTotalTime(startTime, "Get listings");
 
     const nextCursor = data.length
-      ? `${new Date(data[data.length - 1].updatedAt!).toISOString()}|${
+      ? `${new Date(data[data.length - 1].createdAt!).toISOString()}|${
           data[data.length - 1].id
         }`
       : null;
