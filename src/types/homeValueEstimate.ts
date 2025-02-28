@@ -1,16 +1,37 @@
 export interface HomeDetails {
-  latitude: number;
-  longitude: number;
-  squareFootage: number;
-  bedroom: number;
-  bathroom: number;
-  radiusInKm: number;
-  garage: number;
-  yearBuilt: number;
-  hasPool: boolean;
-  neighborhood: string;
-  street: string;
-  propertyType: string;
+  address: {
+    lat: number;
+    lng: number;
+    city: string;
+    area?: string;
+    streetName: string;
+    streetNumber: string;
+    streetSuffix: string;
+    unitNumber?: string;
+    zip: string;
+    neighborhood: string;
+  };
+  details: {
+    sqft: string;
+    yearBuilt: string;
+    propertyType: string;
+    style: string;
+    numBedrooms: number;
+    numBedroomsPlus: number;
+    numBathrooms: number;
+    numBathroomsPlus: number;
+    numGarageSpaces: number;
+    swimmingPool: boolean;
+    ravineLot: boolean;
+    extras: string;
+  };
+  lot: {
+    depth: number;
+    width: number;
+  };
+  taxes: {
+    annualAmount: number;
+  };
 }
 
 export interface ComparableSale {
