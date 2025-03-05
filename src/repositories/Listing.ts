@@ -35,7 +35,6 @@ class ListingRepository {
     } = params;
 
     const orderDirection = sortOrder === "desc" ? desc : asc;
-    let sortingField = listings.createdAt;
 
     const conditions = [];
 
@@ -62,27 +61,11 @@ class ListingRepository {
     }
 
     if (cursor) {
-      const [cursorUpdatedAt, cursorId] = cursor.split("|");
-      const cursorDate = new Date(cursorUpdatedAt);
-
+      const cursorId = parseInt(cursor, 10);
       conditions.push(
         sortOrder === "desc"
-          ? and(
-              or(
-                lt(listings.createdAt, cursorDate),
-                and(
-                  eq(listings.createdAt, cursorDate),
-                  lt(listings.id, parseInt(cursorId, 10))
-                )
-              )
-            )
-          : or(
-              gt(listings.createdAt, cursorDate),
-              and(
-                eq(listings.createdAt, cursorDate),
-                gt(listings.id, parseInt(cursorId, 10))
-              )
-            )
+          ? lt(listings.id, cursorId)
+          : gt(listings.id, cursorId)
       );
     }
 
@@ -90,15 +73,13 @@ class ListingRepository {
       .select()
       .from(listings)
       .where(and(...conditions))
-      .orderBy(orderDirection(sortingField), orderDirection(listings.id))
+      .orderBy(orderDirection(listings.id))
       .limit(pageSize);
 
     logTotalTime(startTime, "Get listings");
 
     const nextCursor = data.length
-      ? `${new Date(data[data.length - 1].createdAt!).toISOString()}|${
-          data[data.length - 1].id
-        }`
+      ? `${data[sortOrder === "desc" ? 0 : data.length - 1].id}`
       : null;
 
     return {

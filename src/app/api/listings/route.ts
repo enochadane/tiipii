@@ -51,11 +51,8 @@ function validateQueryParams(params: URLSearchParams) {
   }
 
   const cursor = params.get("cursor");
-  if (
-    cursor &&
-    !/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z)\|\d+$/.test(cursor)
-  ) {
-    return new Error("Invalid cursor format.");
+  if (cursor && isNaN(parseInt(cursor, 10))) {
+    return new Error("Invalid cursor format. It should be a number.");
   }
 }
 
