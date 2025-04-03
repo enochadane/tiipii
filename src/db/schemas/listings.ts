@@ -224,6 +224,10 @@ export const listings = pgTable(
       ),
       latitudeIdx: index("latitude_idx").on(table.latitude),
       longitudeIdx: index("longitude_idx").on(table.longitude),
+      idCreatedAtIdx: index("listings_id_createdAt_idx").on(
+        table.id,
+        table.createdAt
+      ),
     };
   }
 );
