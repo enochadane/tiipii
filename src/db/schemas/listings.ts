@@ -9,6 +9,8 @@ import {
   index,
   text,
   integer,
+  jsonb,
+  geometry,
 } from "drizzle-orm/pg-core";
 
 export const listings = pgTable(
@@ -48,6 +50,7 @@ export const listings = pgTable(
     latitude: doublePrecision("latitude"),
     longitude: doublePrecision("longitude"),
     point: varchar("point", { length: 255 }),
+    geom: geometry("geom", { type: "Point", srid: 4326 }),
 
     // Permissions
     displayAddressOnInternet: boolean("display_address_on_internet"),
@@ -64,6 +67,7 @@ export const listings = pgTable(
     class: varchar("class", { length: 255 }),
     brokerageName: varchar("brokerage_name", { length: 255 }),
     airConditioning: varchar("air_conditioning", { length: 255 }),
+    basement: jsonb("basement"),
     basement1: varchar("basement1", { length: 255 }),
     basement2: varchar("basement2", { length: 255 }),
     centralVac: varchar("central_vac", { length: 255 }),
@@ -147,6 +151,8 @@ export const listings = pgTable(
       .array()
       .default(sql`'{}'::varchar[]`),
 
+    resoImages: jsonb("reso_images"),
+
     // Timestamps
     idxUpdated: timestamp("idx_updated").default(sql`now()`),
     listingUpdated: timestamp("listing_updated").default(sql`now()`),
@@ -174,6 +180,7 @@ export const listings = pgTable(
   },
   (table) => {
     return {
+      geomIdx: index("geom_idx").on(table.geom),
       activeListingIdIdx: index("active_listing_id_idx").on(
         table.activeListingId
       ),
