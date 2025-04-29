@@ -120,24 +120,27 @@ class EstimationService {
   ) {
     const sqftRange = getSqftRange(Number(details.sqft));
     const minSoldDate = getSixMonthsAgo(maxSoldDate);
-    const radiusValues = [1, 2, 5, 10, 20, 50];
+    const radiusValues = [2];
 
     const propertyTypesArray = details.propertyType
       .split(",")
       .map((type: string) => type.trim());
 
+    const soldMlsStatuses = [
+      "Sold",
+      "Sold Conditional",
+      "Sold Conditional Escape",
+    ];
+
     const paramsObj: { [key: string]: string } = {
-      lastStatus: "Sld",
-      aggregates: "lastStatus",
-      status: "U",
-      type: "sale",
-      lat: address.lat.toString(),
-      long: address.lng.toString(),
+      standardStatus: "Closed",
+      transactionType: "sale",
+      latitude: address.lat.toString(),
+      longitude: address.lng.toString(),
       city: address.city,
       minBedrooms: details.numBedrooms.toString(),
       minBaths: details.numBathrooms.toString(),
       style: details.style.toString(),
-      minBedroomsPlus: details.numBedroomsPlus.toString(),
       minSoldDate,
     };
 
@@ -154,19 +157,23 @@ class EstimationService {
     const params = new URLSearchParams(paramsObj);
 
     propertyTypesArray.forEach((type: string) => {
-      params.append("propertyType", type);
+      params.append("propertySubType", type);
+    });
+
+    soldMlsStatuses.forEach((mlsStatus) => {
+      params.append("mlsStatus", mlsStatus);
     });
 
     for (const radius of radiusValues) {
       params.set("radius", radius.toString());
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_REPLIERS_API}/listings?${params.toString()}`,
+        `https://fj67m75nvc.execute-api.us-west-2.amazonaws.com/dev/listings?${params.toString()}`,
         {
-          method: "POST",
+          method: "GET",
           headers: {
+            Accept: "application/json",
             "Content-Type": "application/json",
-            "REPLIERS-API-KEY": `${process.env.NEXT_PUBLIC_REPLIERS_API_KEY}`,
           },
         }
       );
@@ -176,23 +183,20 @@ class EstimationService {
 
       if (Number(details.sqft) < 1500) {
         filteredListings = filteredListings.filter((listing: any) => {
-          const listingSqft = listing.details.sqft
-            ? listing.details.sqft.split("-")
-            : [];
-          const upperSqft = listingSqft[1] ? Number(listingSqft[1]) : 0;
+          const listingSqft = listing.BuildingAreaTotal;
 
-          return !listing.details.sqft || upperSqft <= 1500;
+          return !listingSqft || listingSqft <= 1500;
         });
       }
 
-      if (filteredListings.length >= 3) {
+      if (filteredListings.length >= 1) {
         const { averagePrice, minPrice, maxPrice } = this.estimateValue(
           filteredListings,
           details
         );
 
         const mlsNumbers = filteredListings.map(
-          (listing: any) => listing.mlsNumber
+          (listing: any) => listing.ListingKey
         );
 
         return {
