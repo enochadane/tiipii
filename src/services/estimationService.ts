@@ -78,7 +78,7 @@ class EstimationService {
 
   static estimateValue(filteredListings: any, details: any) {
     const soldPrices = filteredListings.map(
-      (listing: any) => listing.soldPrice
+      (listing: any) => listing.ClosePrice
     );
     const totalSoldPrice = soldPrices.reduce(
       (acc: number, price: number) => acc + price,
