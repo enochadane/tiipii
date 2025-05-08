@@ -13,7 +13,7 @@ export const GET = async (
   try {
     await verifyAuthToken(authHeader);
 
-    const property = await PropertyService.getPropertyById(propertyId);
+    const property = await PropertyService.getUnMappedPropertyById(propertyId);
 
     if (!property) {
       throw new NotFoundError("Property not found.");
