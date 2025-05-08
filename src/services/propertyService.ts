@@ -16,6 +16,16 @@ class PropertyService {
     }
   }
 
+  static async getUnMappedPropertyById(propertyId: string) {
+    try {
+      const [property] = await PropertyRepository.getPropertyById(propertyId);
+      return property;
+    } catch (error) {
+      console.log("Error Fetching Property: ", error);
+      throw error;
+    }
+  }
+
   static async saveProperty(address: any, details: any, userEmail: string) {
     const propertyData: any = reverseMapPropertyData(address, details);
 
