@@ -16,12 +16,13 @@ class PropertyService {
     }
   }
 
-  static async getUnMappedPropertyById(propertyId: string) {
+  static async getPropertyByIdWithEstimations(propertyId: string) {
     try {
-      const [property] = await PropertyRepository.getPropertyById(propertyId);
+      const property =
+        await PropertyRepository.getPropertyByIdWithEstimations(propertyId);
       return property;
     } catch (error) {
-      console.log("Error Fetching Property: ", error);
+      console.log("Error Fetching Property with Estimations: ", error);
       throw error;
     }
   }

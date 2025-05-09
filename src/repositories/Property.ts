@@ -8,6 +8,15 @@ class PropertyRepository {
     return db.select().from(properties).where(eq(properties.id, propertyId));
   }
 
+  static async getPropertyByIdWithEstimations(propertyId: string) {
+    return (db.query as any).properties.findFirst({
+      where: eq(properties.id, propertyId),
+      with: {
+        estimations: true,
+      },
+    });
+  }
+
   static async saveProperty(propertyData: any) {
     return db.insert(properties).values(propertyData).returning();
   }
