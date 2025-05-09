@@ -13,7 +13,9 @@ export const GET = async (
   try {
     await verifyAuthToken(authHeader);
 
-    const property = await PropertyService.getUnMappedPropertyById(propertyId);
+    const property = await PropertyService.getPropertyByIdWithEstimations(
+      propertyId
+    );
 
     if (!property) {
       throw new NotFoundError("Property not found.");
