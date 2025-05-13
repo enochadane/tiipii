@@ -24,35 +24,6 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   const filteredOptions = options.map((option: OptionType) => option.value);
 
   try {
-    const harvastEndpoint = `${process.env.NEXT_PUBLIC_HARVAST_API}/off-market/sales`;
-
-    const payload = {
-      harvastUserId,
-      area,
-      city,
-      options: filteredOptions,
-      price,
-    };
-
-    const response = await fetch(harvastEndpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Error posting to Harvast:", errorData);
-      return NextResponse.json(
-        {
-          error: "Failed to save Off Market Sales to Harvast.",
-        },
-        { status: 500 }
-      );
-    }
-
     await OffMarketSaleService.createOffMarketSales({
       harvastUserId,
       area,
