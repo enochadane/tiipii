@@ -134,7 +134,7 @@ const OffMarketListings = () => {
           query,
           listingsCountPaidFor,
           price: subtotal * 100,
-          options,
+          options: selectedOptions,
         }),
       });
 
