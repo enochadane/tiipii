@@ -166,6 +166,7 @@ class EstimationService {
 
     for (const radius of radiusValues) {
       params.set("radius", radius.toString());
+      console.log("params: ", params.toString());
 
       const response = await fetch(
         `https://fj67m75nvc.execute-api.us-west-2.amazonaws.com/dev/listings?${params.toString()}`,
