@@ -181,6 +181,7 @@ class EstimationService {
 
       const data = await response.json();
       let filteredListings = data.listings;
+      console.log("ListingsLength: ", filteredListings.length);
 
       if (Number(details.sqft) < 1500) {
         filteredListings = filteredListings.filter((listing: any) => {
@@ -189,6 +190,7 @@ class EstimationService {
           return !listingSqft || listingSqft <= 1500;
         });
       }
+      console.log("FilteredListingsLength < 1500: ", filteredListings.length);
 
       if (filteredListings.length >= 1) {
         const { averagePrice, minPrice, maxPrice } = this.estimateValue(
