@@ -36,6 +36,8 @@ const validateHomeDetails = (address: any, details: any) => {
 };
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
+  console.log("--- calculate-home-value-route-post ---");
+  console.log(JSON.stringify(request.json(), null, 2));
   const headerList = headers();
 
   const authHeader = headerList.get("Authorization");
@@ -56,6 +58,8 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
         { status: 400 }
       );
     }
+    console.log(JSON.stringify(address, null, 2));
+    console.log(JSON.stringify(details, null, 2));
 
     const result = await EstimationService.calculateEstimate(address, details);
 
