@@ -134,7 +134,8 @@ const Places = ({ onAddressSelect }: PlacesProps) => {
   const getNeighborhoodFromPlaceId = async (placeId: string) => {
     const response = await fetch(`/api/getPlaceDetails?placeId=${placeId}`);
     const data = await response.json();
-
+    console.log(JSON.stringify(data, null, 2));
+    
     if (data.status === "OK") {
       const addressComponents = data.result.address_components;
 

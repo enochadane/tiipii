@@ -37,7 +37,7 @@ const validateHomeDetails = (address: any, details: any) => {
 
 export const POST = async (request: NextRequest): Promise<NextResponse> => {
   console.log("--- calculate-home-value-route-post ---");
-  console.log(JSON.stringify(request.json(), null, 2));
+  
   const headerList = headers();
 
   const authHeader = headerList.get("Authorization");
