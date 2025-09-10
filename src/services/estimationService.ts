@@ -168,6 +168,7 @@ class EstimationService {
       params.set("radius", radius.toString());
       console.log("params: ", params.toString());
 
+      const startTime = performance.now();
       const response = await fetch(
         `https://fj67m75nvc.execute-api.us-west-2.amazonaws.com/dev/listings?${params.toString()}`,
         {
@@ -178,6 +179,9 @@ class EstimationService {
           },
         }
       );
+      const endTime = performance.now();
+      const fetchTime = endTime - startTime;
+      console.log(`Fetch call took ${fetchTime.toFixed(2)} milliseconds`);
 
       const data = await response.json();
       let filteredListings = data.listings;
