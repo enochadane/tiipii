@@ -165,17 +165,45 @@ const OffMarketListings = () => {
           <label htmlFor="searchType" className="block font-semibold mb-2">
             Search Type:
           </label>
-          <select
+          <Select
             id="searchType"
-            value={searchType}
-            onChange={(e) =>
-              handleSearchTypeChange(e.target.value as "region" | "city")
+            value={{
+              value: searchType,
+              label: searchType.charAt(0).toUpperCase() + searchType.slice(1),
+            }}
+            onChange={(selected) =>
+              selected &&
+              handleSearchTypeChange(selected.value as "region" | "city")
             }
-            className="p-2 border rounded-md w-full"
-          >
-            <option value="region">Region</option>
-            <option value="city">City</option>
-          </select>
+            options={[
+              { value: "region", label: "Region" },
+              { value: "city", label: "City" },
+            ]}
+            className="w-full"
+            classNamePrefix="select"
+            isSearchable={false}
+            menuPlacement="auto"
+            menuPosition="fixed"
+            unstyled
+            classNames={{
+              control: (state) =>
+                `p-1 border rounded-md w-full bg-white ${
+                  state.isFocused
+                    ? "ring-2 ring-blue-500 border-blue-500"
+                    : "border-gray-300"
+                }`,
+              option: (state) =>
+                `p-2 hover:bg-gray-100 ${
+                  state.isSelected ? "bg-blue-100" : ""
+                }`,
+              menu: () =>
+                "mt-1 border border-gray-200 rounded-md shadow-lg bg-white",
+              singleValue: () => "text-gray-900",
+              dropdownIndicator: () => "text-gray-500",
+              indicatorSeparator: () => "bg-gray-300 mx-2",
+              placeholder: () => "text-gray-400",
+            }}
+          />
         </div>
 
         <div className="w-1/2">
